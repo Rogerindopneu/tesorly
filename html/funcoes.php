@@ -98,6 +98,7 @@ function salvaruser($conexao, $nome, $email, $senha, $telefone, $fotos) {
 
     // 5. Salvar no banco o NOME do arquivo
     try {
+        @mysqli_query($conexao, "ALTER TABLE usuarios MODIFY COLUMN user_telefone VARCHAR(20) NULL");
         $sql = "INSERT INTO usuarios (user_nome, user_email, user_senha, user_telefone, user_fotos) VALUES (?, ?, ?, ?, ?)";
         $comando = mysqli_prepare($conexao, $sql);
         mysqli_stmt_bind_param($comando, 'sssss', $nome, $email, $senha, $telefone, $nome_arquivo);
@@ -322,8 +323,8 @@ function agendaListarNichos() {
 
 function agendaNormalizarNicho($termo) {
     $t = mb_strtolower(trim((string)$termo), 'UTF-8');
-    if ($t === '') {
-        return 'cabeleireiro';
+    if ($t === '' || $t === 'neutro' || $t === 'todos') {
+        return 'neutro';
     }
     if (strpos($t, 'barb') !== false || strpos($t, 'navalha') !== false || strpos($t, 'masculin') !== false) {
         return 'barbearia';
@@ -334,7 +335,10 @@ function agendaNormalizarNicho($termo) {
     if (strpos($t, 'nail') !== false || strpos($t, 'unha') !== false || strpos($t, 'manicur') !== false || strpos($t, 'esmalt') !== false) {
         return 'naildesigner';
     }
-    return 'cabeleireiro';
+    if (strpos($t, 'cabel') !== false || strpos($t, 'salao') !== false || strpos($t, 'salão') !== false) {
+        return 'cabeleireiro';
+    }
+    return 'neutro';
 }
 
 function agendaObterNicho($profissionalOuTipo) {
@@ -352,34 +356,43 @@ function agendaObterNicho($profissionalOuTipo) {
 
 function agendaInfoNicho($nichoOuTipo) {
     $slug = agendaObterNicho($nichoOuTipo);
+    if ($slug === 'neutro') {
+        return [
+            'slug'      => 'neutro',
+            'nome'      => 'Portal',
+            'descricao' => 'Navegação geral do ecossistema NEXORA.',
+            'cor_fundo' => '#F1F5F9',
+            'cor_menu'  => '#0F172A',
+            'cor_botao' => '#0284C7',
+            'cor_sec'   => '#334155',
+        ];
+    }
     $nichos = agendaListarNichos();
     return $nichos[$slug] ?? $nichos['cabeleireiro'];
 }
 
 function agendaDeterminarTemaAtivo($conexao, $pagina = '', $idParam = 0, $ehEmpresario = false, $meuIdEmpresario = null) {
-    // 1. Se estiver visualizando o perfil de um profissional específico
+    // 1. Ao acessar o perfil de um empresário específico, aplica a cor tema do empreendimento dele
     if ($pagina === 'profissional' && $idParam > 0) {
         $prof = agendaBuscarProfissional($conexao, $idParam);
         if ($prof) {
-            return agendaObterNicho($prof);
+            $nicho = agendaObterNicho($prof);
+            return ($nicho !== 'neutro') ? $nicho : 'cabeleireiro';
         }
     }
 
-    // 2. Se o usuário logado for empresário (visualizando suas próprias páginas)
-    if ($ehEmpresario && $meuIdEmpresario > 0) {
+    // 2. Se o usuário logado for empresário administrando as páginas exclusivas do seu próprio espaço/negócio
+    if ($ehEmpresario && $meuIdEmpresario > 0 && in_array($pagina, ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente'], true)) {
         $prof = agendaBuscarProfissional($conexao, $meuIdEmpresario);
         if ($prof) {
-            return agendaObterNicho($prof);
+            $nicho = agendaObterNicho($prof);
+            return ($nicho !== 'neutro') ? $nicho : 'cabeleireiro';
         }
     }
 
-    // 3. Se houver filtro por nicho na URL (ex: lista de profissionais)
-    if (!empty($_GET['nicho'])) {
-        return agendaNormalizarNicho($_GET['nicho']);
-    }
-
-    // 4. Padrão
-    return 'cabeleireiro';
+    // 3. Em todas as páginas gerais de menu e navegação do usuário (agenda, profissionais, perfil, avalie, editar_perfil):
+    // Cores neutras (branco, cinza metálico, chumbo)
+    return 'neutro';
 }
 
 //--------------------EMPRESÁRIO-----------------------//
@@ -869,7 +882,7 @@ function agendaCriar($conexao, $idusuario, $idempresario, $idservico, $data, $ho
 
     } catch (Throwable $erro) {
         mysqli_rollback($conexao);
-        error_log('[Tesorly] agendaCriar: ' . $erro->getMessage());
+        error_log('[NEXORA] agendaCriar: ' . $erro->getMessage());
         return agendaResultado(false, 'Não foi possível agendar agora. Tente novamente.');
     }
 }
@@ -1191,7 +1204,7 @@ function servicoUploadFoto($arquivo) {
 // Registra o erro técnico no log do servidor (docker compose logs) e devolve o texto para a tela.
 // Em localhost o texto inclui o detalhe do erro, para achar o problema; fora dele fica genérico.
 function painelErroParaTela($erro, $contexto) {
-    error_log('[Tesorly] ' . $contexto . ': ' . $erro->getMessage());
+    error_log('[NEXORA] ' . $contexto . ': ' . $erro->getMessage());
     $host = $_SERVER['HTTP_HOST'] ?? '';
     $local = (strpos($host, 'localhost') === 0 || strpos($host, '127.0.0.1') === 0);
     return 'Não foi possível concluir agora.' . ($local ? ' Detalhe técnico: ' . $erro->getMessage() : ' Tente novamente.');
@@ -1334,8 +1347,211 @@ function agendaListarClientesDoEmpresario($conexao, $idempresario) {
 }
 
 
+//--------------------ANAMNESE (exclusivo do profissional)-----------------------//
 
+function anamneseGarantirTabela($conexao) {
+    static $garantida = false;
+    if ($garantida) {
+        return true;
+    }
+    try {
+        @mysqli_set_charset($conexao, 'utf8mb4');
+        $sql = "CREATE TABLE IF NOT EXISTS anamnese (
+            idanamnese INT NOT NULL AUTO_INCREMENT,
+            empresario_idempresario INT NOT NULL,
+            usuarios_idusuarios INT NOT NULL,
+            anam_conteudo LONGTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+            anam_criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            anam_atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (idanamnese),
+            UNIQUE INDEX uk_anamnese_profissional_cliente (empresario_idempresario, usuarios_idusuarios),
+            INDEX fk_anamnese_empresario_idx (empresario_idempresario),
+            INDEX fk_anamnese_usuarios_idx (usuarios_idusuarios),
+            CONSTRAINT fk_anamnese_empresario
+                FOREIGN KEY (empresario_idempresario) REFERENCES empresario (idempresario)
+                ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_anamnese_usuarios
+                FOREIGN KEY (usuarios_idusuarios) REFERENCES usuarios (idusuarios)
+                ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB";
+        if (@mysqli_query($conexao, $sql)) {
+            $garantida = true;
+            return true;
+        }
+    } catch (Throwable $e) {
+        error_log('[NEXORA] anamneseGarantirTabela: ' . $e->getMessage());
+    }
+    return false;
+}
 
+/**
+ * Busca os dados básicos de um cliente APENAS se ele possuir agendamento
+ * registrado com o profissional informado. Impede acesso a clientes de terceiros.
+ */
+function anamneseBuscarClienteDoEmpresario($conexao, $idempresario, $idcliente) {
+    $idempresario = (int)$idempresario;
+    $idcliente = (int)$idcliente;
+    if ($idempresario <= 0 || $idcliente <= 0) {
+        return null;
+    }
+    anamneseGarantirTabela($conexao);
+
+    $sql = "SELECT u.idusuarios, u.user_nome, u.user_telefone, u.user_fotos,
+                   SUM(CASE WHEN a.agend_status <> 'cancelado' THEN 1 ELSE 0 END) AS total,
+                   MAX(a.agend_horario) AS mais_recente
+            FROM agenda a
+            INNER JOIN usuarios u ON u.idusuarios = a.agend_idusuarios
+            WHERE a.agend_idempresario = ?
+              AND a.agend_idusuarios = ?
+              AND (
+                  a.agend_status <> 'cancelado'
+                  OR EXISTS (
+                      SELECT 1 FROM anamnese an
+                      WHERE an.empresario_idempresario = ?
+                        AND an.usuarios_idusuarios = u.idusuarios
+                  )
+              )
+            GROUP BY u.idusuarios, u.user_nome, u.user_telefone, u.user_fotos";
+    $comando = mysqli_prepare($conexao, $sql);
+    if (!$comando) {
+        return null;
+    }
+    mysqli_stmt_bind_param($comando, 'iii', $idempresario, $idcliente, $idempresario);
+    mysqli_stmt_execute($comando);
+    $resultado = mysqli_stmt_get_result($comando);
+    $cliente = $resultado ? mysqli_fetch_assoc($resultado) : null;
+    mysqli_stmt_close($comando);
+    return $cliente ?: null;
+}
+
+/**
+ * Retorna a ficha de anamnese ativa vinculada ao par (profissional, cliente), ou null se não existir.
+ */
+function anamneseBuscarFicha($conexao, $idempresario, $idcliente) {
+    $idempresario = (int)$idempresario;
+    $idcliente = (int)$idcliente;
+    if ($idempresario <= 0 || $idcliente <= 0) {
+        return null;
+    }
+    if (!anamneseGarantirTabela($conexao)) {
+        return null;
+    }
+
+    $sql = "SELECT idanamnese, empresario_idempresario, usuarios_idusuarios,
+                   anam_conteudo, anam_criado_em, anam_atualizado_em
+            FROM anamnese
+            WHERE empresario_idempresario = ? AND usuarios_idusuarios = ?
+            LIMIT 1";
+    $comando = mysqli_prepare($conexao, $sql);
+    if (!$comando) {
+        return null;
+    }
+    mysqli_stmt_bind_param($comando, 'ii', $idempresario, $idcliente);
+    mysqli_stmt_execute($comando);
+    $resultado = mysqli_stmt_get_result($comando);
+    $ficha = $resultado ? mysqli_fetch_assoc($resultado) : null;
+    mysqli_stmt_close($comando);
+    return $ficha ?: null;
+}
+
+/**
+ * Cria ou atualiza a ficha única de anamnese para o par (profissional, cliente).
+ * Valida vínculo de agendamento no backend antes de persistir.
+ */
+function anamneseSalvarFicha($conexao, $idempresario, $idcliente, $conteudo) {
+    $idempresario = (int)$idempresario;
+    $idcliente = (int)$idcliente;
+    if ($idempresario <= 0 || $idcliente <= 0) {
+        return ['sucesso' => false, 'mensagem' => 'Dados inválidos.', 'codigo' => 'invalido'];
+    }
+
+    $clienteVinculado = anamneseBuscarClienteDoEmpresario($conexao, $idempresario, $idcliente);
+    if (!$clienteVinculado) {
+        return [
+            'sucesso'  => false,
+            'mensagem' => 'Acesso negado: você só pode registrar ficha de anamnese para clientes com agendamento registrado com você.',
+            'codigo'   => 'sem_vinculo'
+        ];
+    }
+
+    $textoNormalizado = str_replace(["\r\n", "\r"], "\n", (string)$conteudo);
+    if (trim($textoNormalizado) === '') {
+        return [
+            'sucesso'  => false,
+            'mensagem' => 'Escreva as anotações na ficha de anamnese antes de salvar.',
+            'codigo'   => 'vazio'
+        ];
+    }
+
+    if (mb_strlen($textoNormalizado, 'UTF-8') > 100000) {
+        return [
+            'sucesso'  => false,
+            'mensagem' => 'O texto excedeu o limite máximo permitido (100.000 caracteres).',
+            'codigo'   => 'tamanho'
+        ];
+    }
+
+    if (!anamneseGarantirTabela($conexao)) {
+        return [
+            'sucesso'  => false,
+            'mensagem' => 'Não foi possível inicializar o armazenamento da ficha de anamnese.',
+            'codigo'   => 'banco'
+        ];
+    }
+
+    $agora = date('Y-m-d H:i:s');
+    $sql = "INSERT INTO anamnese (empresario_idempresario, usuarios_idusuarios, anam_conteudo, anam_criado_em, anam_atualizado_em)
+            VALUES (?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                anam_conteudo = VALUES(anam_conteudo),
+                anam_atualizado_em = VALUES(anam_atualizado_em)";
+    $comando = mysqli_prepare($conexao, $sql);
+    if (!$comando) {
+        return ['sucesso' => false, 'mensagem' => 'Não foi possível preparar a gravação da ficha.', 'codigo' => 'banco'];
+    }
+    mysqli_stmt_bind_param($comando, 'iisss', $idempresario, $idcliente, $textoNormalizado, $agora, $agora);
+    $funcionou = mysqli_stmt_execute($comando);
+    mysqli_stmt_close($comando);
+
+    if (!$funcionou) {
+        return ['sucesso' => false, 'mensagem' => 'Não foi possível salvar a ficha agora. Tente novamente.', 'codigo' => 'banco'];
+    }
+
+    return ['sucesso' => true, 'mensagem' => 'Ficha de anamnese salva com sucesso!', 'codigo' => 'ok'];
+}
+
+/**
+ * Retorna um mapa [idusuarios => ['idanamnese' => int, 'anam_atualizado_em' => string]]
+ * apenas das fichas pertencentes ao profissional logado.
+ */
+function anamneseMapaPorEmpresario($conexao, $idempresario) {
+    $idempresario = (int)$idempresario;
+    if ($idempresario <= 0 || !anamneseGarantirTabela($conexao)) {
+        return [];
+    }
+
+    $sql = "SELECT usuarios_idusuarios, idanamnese, anam_atualizado_em
+            FROM anamnese
+            WHERE empresario_idempresario = ?";
+    $comando = mysqli_prepare($conexao, $sql);
+    if (!$comando) {
+        return [];
+    }
+    mysqli_stmt_bind_param($comando, 'i', $idempresario);
+    mysqli_stmt_execute($comando);
+    $resultado = mysqli_stmt_get_result($comando);
+    $mapa = [];
+    if ($resultado) {
+        while ($linha = mysqli_fetch_assoc($resultado)) {
+            $mapa[(int)$linha['usuarios_idusuarios']] = [
+                'idanamnese'         => (int)$linha['idanamnese'],
+                'anam_atualizado_em' => $linha['anam_atualizado_em'],
+            ];
+        }
+    }
+    mysqli_stmt_close($comando);
+    return $mapa;
+}
 
 
 //--------------------LOGIN-----------------------//

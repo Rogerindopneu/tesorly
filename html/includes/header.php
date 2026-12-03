@@ -28,6 +28,7 @@ $menuEmpresario = [
 $paginaMenu = $pagina;
 if ($pagina === 'profissional') { $paginaMenu = 'profissionais'; }   // perfil de um profissional
 if ($pagina === 'meus_servicos') { $paginaMenu = 'servicos'; }       // formulário de serviço
+if ($pagina === 'cliente') { $paginaMenu = 'clientes'; }             // perfil e anamnese do cliente (exclusivo profissional)
 ?>
 
 
@@ -36,16 +37,21 @@ if ($pagina === 'meus_servicos') { $paginaMenu = 'servicos'; }       // formulá
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css?v=<?= file_exists(RAIZ . '/css/style.css') ? filemtime(RAIZ . '/css/style.css') : 1 ?>">
     <link rel="stylesheet" href="../css/agenda.css?v=<?= file_exists(RAIZ . '/css/agenda.css') ? filemtime(RAIZ . '/css/agenda.css') : 1 ?>">
-    <title>Tesorly · <?= htmlspecialchars($infoNichoTema['nome']) ?></title>
+    <title>NEXORA<?= $nichoTema !== 'neutro' ? ' · ' . htmlspecialchars($infoNichoTema['nome']) : '' ?></title>
 </head>
 <body class="tema-<?= htmlspecialchars($nichoTema) ?>">
     <div class="page_pagprod">
         <header class="topo_pagprod">
             <div class="topo_marca_box">
-                <a href="?pagina=agenda" class="logo_pagprod">Tesorly</a>
-                <span class="badge_nicho_topo"><?= htmlspecialchars($infoNichoTema['nome']) ?></span>
+                <a href="?pagina=agenda" class="logo_pagprod">NEXORA</a>
+                <?php if ($nichoTema !== 'neutro'): ?>
+                    <span class="badge_nicho_topo"><?= htmlspecialchars($infoNichoTema['nome']) ?></span>
+                <?php endif; ?>
             </div>
             <button class="chat-btn" aria-label="Atendimento">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
@@ -66,7 +72,7 @@ if ($pagina === 'meus_servicos') { $paginaMenu = 'servicos'; }       // formulá
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </ul>
-                <a href="../deslogar.php" class="logout_pagprod">Logout</a>
+                <a href="../deslogar.php" class="logout_pagprod">Sair</a>
             </nav>
 
             <main class="catalogo_pagprod">

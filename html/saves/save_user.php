@@ -50,6 +50,8 @@ if ($erro_foto !== null) {
 // 5. Salvar
 $senha_criptografada = password_hash($senha_pura, PASSWORD_DEFAULT);
 
+@mysqli_query($conexao, "ALTER TABLE usuarios MODIFY COLUMN user_telefone VARCHAR(20) NULL");
+
 try {
     $id_usuario = salvaruser($conexao, $nome, $email, $senha_criptografada, $telefone, $fotos);
 } catch (mysqli_sql_exception $e) {

@@ -16,62 +16,106 @@
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 */
 
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap');
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
-}
-
-li {
-    font-family: 'Brush Script MT', cursive;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 /* =========================================================
-   TEMA MULTI-NICHO (CABELEIREIRO, BARBEARIA, MAQUIAGEM, NAILDESIGNER)
+   TEMA MULTI-NICHO E PADRÃO NEUTRO (NEXORA)
+   - tema-neutro: Branco & Cinza Metálico para todas as páginas de menu do usuário
+   - tema-barbearia, tema-cabeleireiro, tema-maquiagem, tema-naildesigner:
+     ativados apenas ao acessar o perfil de um empresário específico
    ========================================================= */
 
 :root,
-body.tema-cabeleireiro {
-    --cor-bg: #ECE7F6;
-    --cor-logo: #FFFFFF;
-    --cor-sidebar: #6B2F5C;
-    --cor-sidebar-borda: transparent;
-    --cor-nav-link: #F1E9F5;
+body.tema-neutro {
+    --cor-bg: #F1F5F9;
+    --cor-logo: #0F172A;
+    --cor-sidebar: #0F172A; /* Chumbo metálico escuro elegante */
+    --cor-sidebar-borda: 1px solid #1E293B;
+    --cor-nav-link: #94A3B8; /* Prata metálico */
     --cor-nav-hover: rgba(255, 255, 255, 0.08);
-    --cor-destaque: #D6336C;
-    --cor-destaque-hover: #BF255C;
+    --cor-destaque: #0284C7; /* Azul sutil de alta performance */
+    --cor-destaque-hover: #0369A1;
     --cor-destaque-texto: #FFFFFF;
-    --cor-logout: #F08A9C;
-    --cor-catalogo: #ECE7F6;
+    --cor-logout: #EF4444;
+    --cor-catalogo: #F8FAFC; /* Branco gelo / off-white limpo */
     --cor-card: #FFFFFF;
-    --cor-card-titulo: #1E1A29;
-    --cor-card-texto: #2E2340;
-    --cor-card-sub: #6B2F5C;
-    --cor-titulo: #1E1A29;
-    --cor-subtitulo: #6B2F5C;
+    --cor-card-titulo: #0F172A;
+    --cor-card-texto: #334155;
+    --cor-card-sub: #64748B;
+    --cor-titulo: #0F172A;
+    --cor-subtitulo: #334155;
     --cor-aviso: #64748B;
-    --cor-botao: #D6336C;
-    --cor-botao-hover: #BF255C;
+    --cor-botao: #0284C7;
+    --cor-botao-hover: #0369A1;
     --cor-botao-texto: #FFFFFF;
-    --cor-botao-sec-bg: transparent;
-    --cor-botao-sec-texto: #6B2F5C;
-    --cor-botao-sec-borda: #6B2F5C;
-    --cor-botao-sec-hover: #F4E9F2;
-    --cor-tag-borda: #6B2F5C;
-    --cor-tag-texto: #6B2F5C;
-    --cor-tag-bg: #F8F5FC;
-    --cor-dia-borda: #6B2F5C;
-    --cor-dia-texto: #6B2F5C;
-    --cor-dia-hover: #F4E9F2;
+    --cor-botao-sec-bg: #FFFFFF;
+    --cor-botao-sec-texto: #334155;
+    --cor-botao-sec-borda: #CBD5E1;
+    --cor-botao-sec-hover: #F1F5F9;
+    --cor-tag-borda: #CBD5E1;
+    --cor-tag-texto: #334155;
+    --cor-tag-bg: #F1F5F9;
+    --cor-dia-borda: #CBD5E1;
+    --cor-dia-texto: #334155;
+    --cor-dia-hover: #F1F5F9;
     --cor-input-bg: #FFFFFF;
     --cor-input-borda: #CBD5E1;
-    --cor-input-texto: #1E1A29;
+    --cor-input-texto: #0F172A;
     --cor-borda-card: #E2E8F0;
-    --cor-badge-bg: rgba(255, 255, 255, 0.15);
-    --cor-badge-borda: rgba(255, 255, 255, 0.3);
-    --cor-badge-texto: #FFFFFF;
-    --sombra-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
+    --cor-badge-bg: #E2E8F0;
+    --cor-badge-borda: #CBD5E1;
+    --cor-badge-texto: #0F172A;
+    --sombra-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* SALÃO DE CABELEIREIRO / VISAGISMO: TEMA MODERNO DE SALÃO */
+body.tema-cabeleireiro {
+    --cor-bg: #F5F3FF;
+    --cor-logo: #4C1D95;
+    --cor-sidebar: #2E1065;
+    --cor-sidebar-borda: 1px solid #3B0764;
+    --cor-nav-link: #DDD6FE;
+    --cor-nav-hover: rgba(255, 255, 255, 0.1);
+    --cor-destaque: #7C3AED;
+    --cor-destaque-hover: #6D28D9;
+    --cor-destaque-texto: #FFFFFF;
+    --cor-logout: #F87171;
+    --cor-catalogo: #FAF5FF;
+    --cor-card: #FFFFFF;
+    --cor-card-titulo: #1E1B4B;
+    --cor-card-texto: #312E81;
+    --cor-card-sub: #6D28D9;
+    --cor-titulo: #1E1B4B;
+    --cor-subtitulo: #4C1D95;
+    --cor-aviso: #64748B;
+    --cor-botao: #7C3AED;
+    --cor-botao-hover: #6D28D9;
+    --cor-botao-texto: #FFFFFF;
+    --cor-botao-sec-bg: #FFFFFF;
+    --cor-botao-sec-texto: #6D28D9;
+    --cor-botao-sec-borda: #DDD6FE;
+    --cor-botao-sec-hover: #EDE9FE;
+    --cor-tag-borda: #DDD6FE;
+    --cor-tag-texto: #6D28D9;
+    --cor-tag-bg: #EDE9FE;
+    --cor-dia-borda: #DDD6FE;
+    --cor-dia-texto: #5B21B6;
+    --cor-dia-hover: #EDE9FE;
+    --cor-input-bg: #FFFFFF;
+    --cor-input-borda: #C4B5FD;
+    --cor-input-texto: #1E1B4B;
+    --cor-borda-card: #EDE9FE;
+    --cor-badge-bg: #EDE9FE;
+    --cor-badge-borda: #C4B5FD;
+    --cor-badge-texto: #6D28D9;
+    --sombra-card: 0 1px 3px rgba(76, 29, 149, 0.05), 0 4px 12px rgba(76, 29, 149, 0.06);
 }
 
 /* BARBEARIA: PRETO / DOURADO / PRATA (Acabamento fosco profissional) */
@@ -229,11 +273,13 @@ body {
 }
 
 .topo_pagprod .logo_pagprod {
-    font-family: 'Brush Script MT', cursive;
-    font-size: 2.3rem;
-    color: var(--cor-logo, #FFFFFF);
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--cor-logo, #0F172A);
     text-decoration: none;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    text-shadow: none;
 }
 
 .badge_nicho_topo {
@@ -254,37 +300,38 @@ body {
     width: 38px;
     height: 38px;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    background: var(--cor-card, #FFFFFF);
+    color: var(--cor-card-texto, #0F172A);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .chat-btn:hover {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.4);
+    background: #F8FAFC;
+    transform: translateY(-1px);
 }
 
 /* ---------- layout principal (sidebar + catálogo) ---------- */
 .conteudo_pagprod {
     display: flex;
     gap: 24px;
-    background: var(--cor-sidebar, #6B2F5C);
-    border: var(--cor-sidebar-borda, none);
+    background: var(--cor-sidebar, #0F172A);
+    border: var(--cor-sidebar-borda, 1px solid #1E293B);
     border-radius: 20px;
     padding: 24px;
     min-height: 640px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    transition: background 0.25s ease;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 /* ---------- menu lateral ---------- */
 .sidebar_pagprod {
-    width: 180px;
+    width: 190px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -295,51 +342,56 @@ body {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
 }
 
 .sidebar_pagprod a {
     display: block;
     padding: 10px 14px;
     border-radius: 8px;
-    color: var(--cor-nav-link, #F1E9F5);
+    color: var(--cor-nav-link, #94A3B8);
     text-decoration: none;
     font-size: 0.9rem;
-    font-weight: 500;
-    transition: background 0.2s ease, color 0.2s ease;
+    font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .sidebar_pagprod a:hover {
     background: var(--cor-nav-hover, rgba(255, 255, 255, 0.08));
+    color: #FFFFFF;
 }
 
 .sidebar_pagprod a.ativo {
-    background: var(--cor-destaque, #D6336C);
-    color: var(--cor-destaque-texto, #fff);
+    background: var(--cor-destaque, #0284C7);
+    color: var(--cor-destaque-texto, #FFFFFF);
     font-weight: 700;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
 .sidebar_pagprod .logout_pagprod {
     display: block;
     padding: 10px 14px;
-    color: var(--cor-logout, #F08A9C);
+    color: var(--cor-logout, #EF4444);
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 600;
+    border-radius: 8px;
+    transition: background 0.15s ease;
 }
 
 .sidebar_pagprod .logout_pagprod:hover {
-    text-decoration: underline;
+    background: rgba(239, 68, 68, 0.1);
+    text-decoration: none;
 }
 
 /* ---------- catálogo ---------- */
 .catalogo_pagprod {
     flex: 1;
-    background: var(--cor-catalogo, #ECE7F6);
+    background: var(--cor-catalogo, #F8FAFC);
+    border: 1px solid var(--cor-borda-card, #E2E8F0);
     border-radius: 16px;
     padding: 24px;
-    transition: background 0.25s ease;
+    transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .grid-servicos_pagprod {
@@ -374,18 +426,12 @@ body {
     align-self: flex-start;
     margin: 10px 0 0 12px;
     padding: 3px 10px;
-    border: 1px solid var(--cor-tag-borda, #6B2F5C);
-    color: var(--cor-tag-texto, #6B2F5C);
-    background: var(--cor-tag-bg, #FAF5FB);
+    border: 1px solid var(--cor-tag-borda, #CBD5E1);
+    color: var(--cor-tag-texto, #334155);
+    background: var(--cor-tag-bg, #F1F5F9);
     border-radius: 20px;
     font-size: 0.75rem;
     font-weight: 600;
-}
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    font-style: italic;
-    color: #6B2F5C;
 }
 
 .card-servico_pagprod .descricao_pagprod {
@@ -466,17 +512,31 @@ body {
 @media (max-width: 900px) {
     .conteudo_pagprod {
         flex-direction: column;
+        gap: 20px;
     }
 
     .sidebar_pagprod {
         width: 100%;
+        display: flex;
         flex-direction: row;
         flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .sidebar_pagprod ul {
+        display: flex;
         flex-direction: row;
         flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .sidebar_pagprod a {
+        padding: 8px 12px;
+        font-size: 0.85rem;
     }
 
     .grid-servicos_pagprod {
@@ -484,9 +544,39 @@ body {
     }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
+    .page_pagprod {
+        padding: 12px 10px 40px;
+    }
+
+    .topo_pagprod {
+        margin-bottom: 14px;
+    }
+
+    .topo_pagprod .logo_pagprod {
+        font-size: 1.85rem;
+    }
+
+    .badge_nicho_topo {
+        font-size: 0.62rem;
+        padding: 2px 6px;
+    }
+
+    .conteudo_pagprod {
+        padding: 14px 10px;
+        border-radius: 14px;
+        min-height: auto;
+        gap: 14px;
+    }
+
+    .catalogo_pagprod {
+        padding: 14px 10px;
+        border-radius: 12px;
+    }
+
     .grid-servicos_pagprod {
         grid-template-columns: 1fr;
+        gap: 14px;
     }
 }
 

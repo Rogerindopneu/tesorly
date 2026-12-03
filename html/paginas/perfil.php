@@ -1,5 +1,5 @@
 <?php
-// Meu Perfil - Tesorly
+// Meu Perfil - NEXORA
 require_once RAIZ . '/funcoes.php';
 
 verificarLogin();
@@ -33,10 +33,10 @@ if (!empty($usuario['user_fotos'])) {
 
 <style>
 /* =========================================================
-   ESTILOS DO PERFIL - PADRÃO TESORLY
+   ESTILOS DO PERFIL - PADRÃO NEXORA
    ========================================================= */
 
-.perfil_layout_tesorly {
+.perfil_layout_nexora {
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -46,16 +46,16 @@ if (!empty($usuario['user_fotos'])) {
 
 /* Card Principal do Perfil */
 .card_perfil_destaque {
-    background: #ffffff;
+    background: var(--cor-card, #ffffff);
     border-radius: 20px;
     padding: 32px;
-    box-shadow: 0 6px 20px rgba(74, 45, 92, 0.1);
+    box-shadow: var(--sombra-card, 0 4px 16px rgba(15, 23, 42, 0.06));
     display: flex;
     align-items: center;
     gap: 28px;
     position: relative;
     overflow: hidden;
-    border: 1px solid #ECE7F6;
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
 }
 
 .card_perfil_destaque::before {
@@ -65,7 +65,7 @@ if (!empty($usuario['user_fotos'])) {
     left: 0;
     right: 0;
     height: 3px;
-    background: var(--cor-destaque, #6B2F5C);
+    background: var(--cor-destaque, #0284C7);
 }
 
 /* Avatar com borda decorativa */
@@ -79,10 +79,10 @@ if (!empty($usuario['user_fotos'])) {
     height: 110px;
     border-radius: 50%;
     object-fit: cover;
-    border: 4px solid #ffffff;
-    box-shadow: 0 4px 16px rgba(107, 47, 92, 0.22);
+    border: 4px solid var(--cor-card, #ffffff);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
     display: block;
-    background: #ECE7F6;
+    background: var(--cor-bg, #F1F5F9);
 }
 
 .perfil_badge_online {
@@ -92,7 +92,7 @@ if (!empty($usuario['user_fotos'])) {
     width: 18px;
     height: 18px;
     background: #27AE60;
-    border: 3px solid #ffffff;
+    border: 3px solid var(--cor-card, #ffffff);
     border-radius: 50%;
 }
 
@@ -107,7 +107,7 @@ if (!empty($usuario['user_fotos'])) {
 .perfil_nome_usuario {
     font-size: 1.65rem;
     font-weight: 800;
-    color: #2E2340;
+    color: var(--cor-card-titulo, #0F172A);
     line-height: 1.2;
 }
 
@@ -132,15 +132,15 @@ if (!empty($usuario['user_fotos'])) {
 }
 
 .badge_tipo_cliente {
-    background: #F4E9F2;
-    color: #6B2F5C;
-    border: 1px solid #E2D9EE;
+    background: var(--cor-badge-bg, #E2E8F0);
+    color: var(--cor-badge-texto, #0F172A);
+    border: 1px solid var(--cor-badge-borda, #CBD5E1);
 }
 
 .badge_tipo_prof {
-    background: #FDEDF3;
-    color: #D6336C;
-    border: 1px solid #F5C6CB;
+    background: var(--cor-badge-bg, #E2E8F0);
+    color: var(--cor-destaque, #0284C7);
+    border: 1px solid var(--cor-badge-borda, #CBD5E1);
 }
 
 .badge_status_ativo {
@@ -161,11 +161,11 @@ if (!empty($usuario['user_fotos'])) {
 }
 
 .card_dado_item {
-    background: #ffffff;
+    background: var(--cor-card, #ffffff);
     border-radius: 16px;
     padding: 20px;
-    border: 1px solid #ECE7F6;
-    box-shadow: 0 4px 14px rgba(74, 45, 92, 0.06);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    box-shadow: var(--sombra-card, 0 2px 8px rgba(15, 23, 42, 0.04));
     display: flex;
     align-items: center;
     gap: 16px;
@@ -174,20 +174,20 @@ if (!empty($usuario['user_fotos'])) {
 
 .card_dado_item:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(74, 45, 92, 0.1);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
 }
 
 .icone_dado_box {
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: #FAF7FD;
-    border: 1px solid #E2D9EE;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.35rem;
-    color: #6B2F5C;
+    color: var(--cor-destaque, #0284C7);
     flex-shrink: 0;
 }
 
@@ -200,7 +200,7 @@ if (!empty($usuario['user_fotos'])) {
 
 .label_dado {
     font-size: 0.78rem;
-    color: #8A7E9C;
+    color: var(--cor-card-sub, #64748B);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -208,23 +208,23 @@ if (!empty($usuario['user_fotos'])) {
 
 .valor_dado {
     font-size: 0.98rem;
-    color: #2E2340;
+    color: var(--cor-card-titulo, #0F172A);
     font-weight: 700;
     word-break: break-word;
 }
 
 /* Barra de Ações Rápidas */
 .card_acoes_perfil {
-    background: #ffffff;
+    background: var(--cor-card, #ffffff);
     border-radius: 16px;
     padding: 24px;
-    border: 1px solid #ECE7F6;
-    box-shadow: 0 4px 14px rgba(74, 45, 92, 0.06);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    box-shadow: var(--sombra-card, 0 2px 8px rgba(15, 23, 42, 0.04));
 }
 
 .titulo_acoes_perfil {
     font-size: 1.05rem;
-    color: #2E2340;
+    color: var(--cor-card-titulo, #0F172A);
     font-weight: 700;
     margin-bottom: 16px;
     display: flex;
@@ -253,37 +253,37 @@ if (!empty($usuario['user_fotos'])) {
 }
 
 .btn_perfil_primario {
-    background: #D6336C;
+    background: var(--cor-destaque, #0284C7);
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(214, 51, 108, 0.25);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
 }
 
 .btn_perfil_primario:hover {
-    background: #B82A5B;
+    background: var(--cor-destaque-hover, #0369A1);
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(214, 51, 108, 0.35);
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
 }
 
 .btn_perfil_secundario {
-    background: #FAF7FD;
-    color: #6B2F5C;
-    border: 1.5px solid #6B2F5C;
+    background: var(--cor-card, #ffffff);
+    color: var(--cor-card-texto, #334155);
+    border: 1.5px solid var(--cor-borda-card, #CBD5E1);
 }
 
 .btn_perfil_secundario:hover {
-    background: #F4E9F2;
+    background: var(--cor-bg, #F1F5F9);
     transform: translateY(-2px);
 }
 
 .btn_perfil_perigo {
-    background: #FDEDF3;
-    color: #C0392B;
-    border: 1.5px solid #F5C6CB;
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1.5px solid #FECACA;
     margin-left: auto;
 }
 
 .btn_perfil_perigo:hover {
-    background: #F9DADA;
+    background: #FEE2E2;
     transform: translateY(-2px);
 }
 
@@ -311,10 +311,10 @@ if (!empty($usuario['user_fotos'])) {
 }
 </style>
 
-<div class="perfil_layout_tesorly">
+<div class="perfil_layout_nexora">
     <div>
         <h2 class="titulo_pagina_agenda">Meu Perfil</h2>
-        <p class="sub_agenda">Gerencie suas informações pessoais, contatos e preferências na plataforma Tesorly.</p>
+        <p class="sub_agenda">Gerencie suas informações pessoais, contatos e preferências na plataforma NEXORA.</p>
     </div>
 
     <!-- Card Destaque do Usuário -->
@@ -403,10 +403,12 @@ if (!empty($usuario['user_fotos'])) {
 
             <!-- Atividade -->
             <div class="card_dado_item">
-                <div class="icone_dado_box">⭐</div>
+                <div class="icone_dado_box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </div>
                 <div class="texto_dado_box">
                     <span class="label_dado">Participação</span>
-                    <span class="valor_dado">Membro Tesorly</span>
+                    <span class="valor_dado">Membro NEXORA</span>
                 </div>
             </div>
         <?php endif; ?>

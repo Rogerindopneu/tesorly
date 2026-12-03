@@ -1,5 +1,5 @@
 <?php
-// Página de Avaliações e Comentários do Tesorly
+// Página de Avaliações e Comentários do NEXORA
 require_once RAIZ . '/funcoes.php';
 
 if (!isset($_SESSION['id'])) {
@@ -129,13 +129,13 @@ $rotulosEstrelas = [
     gap: 18px;
     margin-bottom: 18px;
     padding-bottom: 16px;
-    border-bottom: 1px solid var(--cor-bg, #ECE7F6);
+    border-bottom: 1px solid var(--cor-borda-card, #E2E8F0);
 }
 
 .stats_score_grande {
     font-size: 3.4rem;
     font-weight: 800;
-    color: var(--cor-destaque, #6B2F5C);
+    color: var(--cor-destaque, #0284C7);
     line-height: 1;
 }
 
@@ -149,19 +149,19 @@ $rotulosEstrelas = [
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #FAF7FD;
-    border: 1px solid #E2D9EE;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
     border-radius: 999px;
     padding: 6px 12px;
 }
 
 .stats_total_txt {
     font-size: 0.84rem;
-    color: #6b6280;
+    color: var(--cor-aviso, #64748B);
     font-weight: 500;
 }
 
-/* Linhas com cápsulas de estrelas (estilo da imagem de referência) */
+/* Linhas com cápsulas de estrelas (estilo do mockup fornecido) */
 .stats_pills_container {
     display: flex;
     flex-direction: column;
@@ -178,40 +178,55 @@ $rotulosEstrelas = [
 .estrela_pill_mini {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    background: #FFFFFF;
-    border: 1.5px solid #E2D9EE;
-    border-radius: 999px;
-    padding: 4px 10px;
-    box-shadow: 0 2px 6px rgba(74, 45, 92, 0.05);
+    gap: 5px;
+    background: var(--cor-card, #FFFFFF);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    border-radius: 12px;
+    padding: 6px 14px;
+    box-shadow: var(--sombra-card, 0 1px 3px rgba(15, 23, 42, 0.05));
     flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.estrela_pill_mini:hover {
+    transform: translateY(-1px);
+    border-color: #F1B824;
+    box-shadow: 0 4px 10px rgba(241, 184, 36, 0.18);
 }
 
 .estrela_svg_mini {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     display: block;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
 }
 
 .estrela_svg_mini.amarela {
-    fill: #F5B82A !important;
+    color: #F1B824 !important;
+    fill: #F1B824 !important;
+    stroke: #F1B824 !important;
 }
 
 .estrela_svg_mini.cinza {
+    color: #CBD5E1 !important;
     fill: #CBD5E1 !important;
+    stroke: #CBD5E1 !important;
 }
 
 .barra_estrela_track {
     flex: 1;
     height: 10px;
-    background: #ECE7F6;
+    background: var(--cor-bg, #F1F5F9);
     border-radius: 999px;
     overflow: hidden;
 }
 
 .barra_estrela_fill {
     height: 100%;
-    background: #F5B82A;
+    background: #F1B824;
     border-radius: 999px;
     transition: width 0.4s ease;
 }
@@ -219,7 +234,7 @@ $rotulosEstrelas = [
 .barra_estrela_qtd {
     width: 65px;
     font-size: 0.78rem;
-    color: #6B2F5C;
+    color: var(--cor-subtitulo, #334155);
     font-weight: 600;
     text-align: right;
     white-space: nowrap;
@@ -228,7 +243,7 @@ $rotulosEstrelas = [
 /* Gráfico Chart.js */
 .grafico_container_avalie {
     padding-top: 16px;
-    border-top: 1px solid #ECE7F6;
+    border-top: 1px solid var(--cor-borda-card, #E2E8F0);
 }
 
 .grafico_header_tabs {
@@ -241,7 +256,7 @@ $rotulosEstrelas = [
 .grafico_titulo {
     font-size: 0.85rem;
     font-weight: 700;
-    color: var(--cor-subtitulo, #6B2F5C);
+    color: var(--cor-subtitulo, #334155);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -252,9 +267,9 @@ $rotulosEstrelas = [
 }
 
 .btn_tab_grafico {
-    background: var(--cor-bg, #ECE7F6);
+    background: var(--cor-bg, #F1F5F9);
     border: none;
-    color: var(--cor-subtitulo, #6B2F5C);
+    color: var(--cor-subtitulo, #334155);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 5px 12px;
@@ -265,7 +280,7 @@ $rotulosEstrelas = [
 
 .btn_tab_grafico.ativo,
 .btn_tab_grafico:hover {
-    background: var(--cor-destaque, #6B2F5C);
+    background: var(--cor-destaque, #0284C7);
     color: var(--cor-destaque-texto, #ffffff);
 }
 
@@ -278,10 +293,10 @@ $rotulosEstrelas = [
 /* Card do formulário */
 .card_form_avalie {
     background: var(--cor-card, #ffffff);
-    border: 1px solid var(--cor-borda-card, transparent);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
     border-radius: 16px;
     padding: 24px;
-    box-shadow: 0 6px 18px rgba(74, 45, 92, 0.1);
+    box-shadow: var(--sombra-card, 0 2px 8px rgba(15, 23, 42, 0.05));
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -291,26 +306,26 @@ $rotulosEstrelas = [
 .estrela_pill_wrapper {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     align-items: flex-start;
 }
 
 .estrela_pill {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    background: #FFFFFF;
-    border: 2px solid #E2D9EE;
-    border-radius: 16px;
+    gap: 8px;
+    background: var(--cor-card, #FFFFFF);
+    border: 1.5px solid var(--cor-borda-card, #CBD5E1);
+    border-radius: 14px;
     padding: 10px 18px;
-    box-shadow: 0 4px 14px rgba(74, 45, 92, 0.07);
+    box-shadow: var(--sombra-card, 0 1px 3px rgba(15, 23, 42, 0.05));
     transition: all 0.2s ease;
     cursor: pointer;
 }
 
 .estrela_pill:hover {
-    border-color: #F5B82A;
-    box-shadow: 0 6px 18px rgba(245, 184, 42, 0.22);
+    border-color: #F1B824;
+    box-shadow: 0 4px 14px rgba(241, 184, 36, 0.18);
 }
 
 .estrela_btn_pill {
@@ -327,20 +342,27 @@ $rotulosEstrelas = [
 }
 
 .estrela_btn_pill:hover {
-    transform: scale(1.28);
+    transform: scale(1.22);
 }
 
 .estrela_btn_pill svg {
     width: 36px;
     height: 36px;
-    fill: #CBD5E1; /* Inativa (cinza suave) */
-    transition: fill 0.15s ease, filter 0.15s ease;
+    color: #CBD5E1;
+    fill: #CBD5E1;
+    stroke: #CBD5E1;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: color 0.15s ease, fill 0.15s ease, stroke 0.15s ease, filter 0.15s ease;
 }
 
-/* Estrela ativa / preenchida (amarelo ouro vibrante) */
+/* Estrela ativa / preenchida (amarelo ouro vibrante com cantos arredondados) */
 .estrela_btn_pill.amarela svg {
-    fill: #F5B82A !important;
-    filter: drop-shadow(0 2px 5px rgba(245, 184, 42, 0.5));
+    color: #F1B824 !important;
+    fill: #F1B824 !important;
+    stroke: #F1B824 !important;
+    filter: drop-shadow(0 2px 4px rgba(241, 184, 36, 0.45));
 }
 
 .estrela_btn_pill.animar_click svg {
@@ -349,15 +371,18 @@ $rotulosEstrelas = [
 
 @keyframes estrelaPop {
     0% { transform: scale(1); }
-    50% { transform: scale(1.4); }
+    50% { transform: scale(1.35); }
     100% { transform: scale(1); }
 }
 
 .rating_texto_legenda {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 700;
-    color: #6B2F5C;
+    color: var(--cor-subtitulo, #334155);
     min-height: 1.3em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 /* =========================================================
@@ -365,7 +390,7 @@ $rotulosEstrelas = [
    ========================================================= */
 
 .secao_comentarios_titulo {
-    color: #2E2340;
+    color: var(--cor-titulo, #0F172A);
     font-size: 1.35rem;
     margin: 36px 0 18px;
     display: flex;
@@ -387,14 +412,14 @@ $rotulosEstrelas = [
     padding: 22px;
     border-radius: 16px;
     background: var(--cor-card, #FFFFFF);
-    border: 1px solid var(--cor-borda-card, #ECE7F6);
-    box-shadow: var(--sombra-card, 0 4px 16px rgba(74, 45, 92, 0.08));
+    border: 1px solid var(--cor-borda-card, #E2E8F0);
+    box-shadow: var(--sombra-card, 0 1px 3px rgba(15, 23, 42, 0.05));
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card_comentario:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(74, 45, 92, 0.12);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
 .avatar_comentario_wrapper {
@@ -407,9 +432,9 @@ $rotulosEstrelas = [
     height: 58px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid var(--cor-destaque, #6B2F5C);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    background: var(--cor-bg, #ECE7F6);
+    border: 3px solid var(--cor-destaque, #0284C7);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    background: var(--cor-bg, #F1F5F9);
     display: block;
 }
 
@@ -438,14 +463,14 @@ $rotulosEstrelas = [
 
 .autor_comentario {
     font-weight: 700;
-    color: var(--cor-card-titulo, #2E2340);
+    color: var(--cor-card-titulo, #0F172A);
     font-size: 1.05rem;
 }
 
 .badge_meu_comentario {
-    background: var(--cor-badge-bg, #FDEDF3);
-    color: var(--cor-destaque, #D6336C);
-    border: 1px solid var(--cor-borda-card, #F5C6CB);
+    background: var(--cor-badge-bg, #E2E8F0);
+    color: var(--cor-badge-texto, #0F172A);
+    border: 1px solid var(--cor-badge-borda, #CBD5E1);
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -469,21 +494,41 @@ $rotulosEstrelas = [
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    background: var(--cor-bg, #FAF7FD);
-    border: 1px solid var(--cor-input-borda, #E2D9EE);
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
     border-radius: 999px;
     padding: 4px 10px;
 }
 
+.pill_estrelas_comentario svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.pill_estrelas_comentario svg.amarela {
+    color: #F1B824 !important;
+    fill: #F1B824 !important;
+    stroke: #F1B824 !important;
+}
+
+.pill_estrelas_comentario svg.cinza {
+    color: #CBD5E1 !important;
+    fill: #CBD5E1 !important;
+    stroke: #CBD5E1 !important;
+}
+
 .texto_comentario {
-    color: var(--cor-card-texto, #374151);
+    color: var(--cor-card-texto, #334155);
     font-size: 0.95rem;
     line-height: 1.6;
     word-break: break-word;
-    background: var(--cor-input-bg, #FDFBFF);
+    background: var(--cor-bg, #F8FAFC);
     padding: 10px 14px;
     border-radius: 10px;
-    border-left: 3px solid var(--cor-destaque, #6B2F5C);
+    border-left: 3px solid var(--cor-destaque, #0284C7);
 }
 
 .rodape_comentario {
@@ -512,10 +557,57 @@ $rotulosEstrelas = [
     color: #922B21;
     transform: translateY(-1px);
 }
+
+@media (max-width: 560px) {
+    .card_stats_avalie,
+    .card_form_avalie {
+        padding: 16px 14px;
+        border-radius: 12px;
+    }
+    .stats_score_grande {
+        font-size: 2.6rem;
+    }
+    .stats_pill_linha {
+        gap: 8px;
+    }
+    .estrela_pill_mini {
+        padding: 4px 8px;
+        gap: 3px;
+        border-radius: 8px;
+    }
+    .estrela_svg_mini {
+        width: 15px;
+        height: 15px;
+    }
+    .barra_estrela_qtd {
+        width: 50px;
+        font-size: 0.72rem;
+    }
+    .estrela_pill {
+        padding: 8px 12px;
+        gap: 6px;
+    }
+    .estrela_btn_pill svg {
+        width: 30px;
+        height: 30px;
+    }
+    .card_comentario {
+        padding: 14px 12px;
+        gap: 12px;
+    }
+    .avatar_comentario {
+        width: 44px;
+        height: 44px;
+    }
+    .texto_comentario {
+        font-size: 0.88rem;
+        padding: 8px 10px;
+    }
+}
 </style>
 
 <h2 class="titulo_pagina_agenda">Avaliações e Comentários</h2>
-<p class="sub_agenda">Compartilhe sua experiência no Tesorly e veja a opinião de quem já usou a plataforma.</p>
+<p class="sub_agenda">Compartilhe sua experiência no NEXORA e veja a opinião de quem já usou a plataforma.</p>
 
 <?php if ($flash): ?>
     <p class="flash_painel flash_<?= htmlspecialchars($flash['tipo']) ?>" role="status">
@@ -539,8 +631,8 @@ $rotulosEstrelas = [
                         for ($s = 1; $s <= 5; $s++):
                             $corEstrela = ($s <= $mediaArredondada) ? 'amarela' : 'cinza';
                     ?>
-                        <svg class="estrela_svg_mini <?= $corEstrela ?>" viewBox="0 0 24 24">
-                            <path d="M12 1.7l2.85 6.32 6.89.61c.6.05.85.79.39 1.18l-5.2 4.54 1.54 6.78c.13.59-.51 1.05-1.02.73L12 18.15l-5.45 3.51c-.51.32-1.15-.14-1.02-.73l1.54-6.78-5.2-4.54c-.46-.39-.21-1.13.39-1.18l6.89-.61L12 1.7z"/>
+                        <svg class="estrela_svg_mini <?= $corEstrela ?>" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                            <path d="M12 2.5l2.4 5.3 5.8.8-4.2 4.1 1 5.8-5-2.7-5 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/>
                         </svg>
                     <?php endfor; ?>
                 </div>
@@ -558,10 +650,10 @@ $rotulosEstrelas = [
                     $porcentagem = $stats['total'] > 0 ? round(($qtd / $stats['total']) * 100) : 0;
                 ?>
                 <div class="stats_pill_linha">
-                    <div class="estrela_pill_mini" title="<?= $num ?> estrelas">
+                    <div class="estrela_pill_mini" title="Clique para selecionar <?= $num ?> estrelas" data-nota-alvo="<?= $num ?>">
                         <?php for ($s = 1; $s <= 5; $s++): ?>
-                            <svg class="estrela_svg_mini <?= $s <= $num ? 'amarela' : 'cinza' ?>" viewBox="0 0 24 24">
-                                <path d="M12 1.7l2.85 6.32 6.89.61c.6.05.85.79.39 1.18l-5.2 4.54 1.54 6.78c.13.59-.51 1.05-1.02.73L12 18.15l-5.45 3.51c-.51.32-1.15-.14-1.02-.73l1.54-6.78-5.2-4.54c-.46-.39-.21-1.13.39-1.18l6.89-.61L12 1.7z"/>
+                            <svg class="estrela_svg_mini <?= $s <= $num ? 'amarela' : 'cinza' ?>" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                                <path d="M12 2.5l2.4 5.3 5.8.8-4.2 4.1 1 5.8-5-2.7-5 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/>
                             </svg>
                         <?php endfor; ?>
                     </div>
@@ -605,8 +697,8 @@ $rotulosEstrelas = [
                     <div class="estrela_pill" id="estrela_pill_interativo" role="radiogroup" aria-label="Avalie de 1 a 5 estrelas">
                         <?php for ($i = 1; $i <= 5; $i++): ?>
                             <button type="button" class="estrela_btn_pill" data-valor="<?= $i ?>" title="<?= $rotulosEstrelas[$i] ?>" aria-label="<?= $i ?> estrela<?= $i > 1 ? 's' : '' ?>">
-                                <svg class="estrela_svg" viewBox="0 0 24 24">
-                                    <path d="M12 1.7l2.85 6.32 6.89.61c.6.05.85.79.39 1.18l-5.2 4.54 1.54 6.78c.13.59-.51 1.05-1.02.73L12 18.15l-5.45 3.51c-.51.32-1.15-.14-1.02-.73l1.54-6.78-5.2-4.54c-.46-.39-.21-1.13.39-1.18l6.89-.61L12 1.7z"/>
+                                <svg class="estrela_svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                                    <path d="M12 2.5l2.4 5.3 5.8.8-4.2 4.1 1 5.8-5-2.7-5 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/>
                                 </svg>
                             </button>
                         <?php endfor; ?>
@@ -643,16 +735,16 @@ $rotulosEstrelas = [
 </div>
 
 <?php if (empty($comentarios)): ?>
-    <div class="card_agenda" style="text-align: center; padding: 42px 20px; background: #fff; border-radius: 16px;">
-        <p style="font-size: 1.15rem; color: #6B2F5C; font-weight: 700; margin-bottom: 6px;">Nenhuma avaliação ainda</p>
-        <p class="sub_agenda">Seja a primeira pessoa a avaliar e compartilhar sua experiência no Tesorly!</p>
+    <div class="card_agenda" style="text-align: center; padding: 42px 20px; background: var(--cor-card, #fff); border-radius: 16px;">
+        <p style="font-size: 1.15rem; color: var(--cor-subtitulo, #334155); font-weight: 700; margin-bottom: 6px;">Nenhuma avaliação ainda</p>
+        <p class="sub_agenda">Seja a primeira pessoa a avaliar e compartilhar sua experiência no NEXORA!</p>
     </div>
 <?php else: ?>
     <div class="feed_comentarios">
         <?php foreach ($comentarios as $c): ?>
             <?php
                 $ehMeu = ((int)$c['coment_idusuarios'] === $idUsuarioLogado);
-                $nomeAutor = !empty($c['user_nome']) ? $c['user_nome'] : 'Cliente Tesorly';
+                $nomeAutor = !empty($c['user_nome']) ? $c['user_nome'] : 'Cliente NEXORA';
 
                 // Resolução segura da foto do usuário
                 $fotoUrl = '../imagens/fotouser.png';
@@ -686,8 +778,8 @@ $rotulosEstrelas = [
                         <!-- Cápsula com as estrelas SVG do comentário -->
                         <div class="pill_estrelas_comentario" title="<?= $estrelasNota ?> de 5 estrelas">
                             <?php for ($s = 1; $s <= 5; $s++): ?>
-                                <svg class="estrela_svg_mini <?= $s <= $estrelasNota ? 'amarela' : 'cinza' ?>" viewBox="0 0 24 24">
-                                    <path d="M12 1.7l2.85 6.32 6.89.61c.6.05.85.79.39 1.18l-5.2 4.54 1.54 6.78c.13.59-.51 1.05-1.02.73L12 18.15l-5.45 3.51c-.51.32-1.15-.14-1.02-.73l1.54-6.78-5.2-4.54c-.46-.39-.21-1.13.39-1.18l6.89-.61L12 1.7z"/>
+                                <svg class="estrela_svg_mini <?= $s <= $estrelasNota ? 'amarela' : 'cinza' ?>" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor">
+                                    <path d="M12 2.5l2.4 5.3 5.8.8-4.2 4.1 1 5.8-5-2.7-5 2.7 1-5.8-4.2-4.1 5.8-.8L12 2.5z"/>
                                 </svg>
                             <?php endfor; ?>
                         </div>
@@ -799,6 +891,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 legenda.textContent = rotulos[notaFixada];
             }
         });
+
+        // Clique nas cápsulas do painel de classificação geral para selecionar a nota
+        document.querySelectorAll('.estrela_pill_mini').forEach(pill => {
+            pill.addEventListener('click', function () {
+                const nota = parseInt(this.getAttribute('data-nota-alvo'));
+                if (nota) {
+                    notaFixada = nota;
+                    inputEstrela.value = nota;
+                    preencherEstrelas(notaFixada, true);
+                    if (legenda && rotulos[notaFixada]) {
+                        legenda.textContent = rotulos[notaFixada];
+                    }
+                    const textarea = document.getElementById('coment_texto');
+                    if (textarea) {
+                        textarea.focus();
+                    }
+                }
+            });
+        });
     }
 
     // ==========================================
@@ -875,15 +986,15 @@ document.addEventListener('DOMContentLoaded', function () {
                                 ticks: {
                                     stepSize: 1,
                                     precision: 0,
-                                    color: '#6B2F5C',
-                                    font: { family: 'Segoe UI', weight: '600', size: 11 }
+                                    color: '#334155',
+                                    font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
                                 },
-                                grid: { color: '#ECE7F6' }
+                                grid: { color: '#E2E8F0' }
                             },
                             y: {
                                 ticks: {
-                                    color: '#2E2340',
-                                    font: { family: 'Segoe UI', weight: '700', size: 12 }
+                                    color: '#0F172A',
+                                    font: { family: 'Plus Jakarta Sans', weight: '700', size: 12 }
                                 },
                                 grid: { display: false }
                             }
@@ -910,8 +1021,8 @@ document.addEventListener('DOMContentLoaded', function () {
                                 position: 'right',
                                 labels: {
                                     boxWidth: 12,
-                                    color: '#2E2340',
-                                    font: { family: 'Segoe UI', weight: '600', size: 11 }
+                                    color: '#0F172A',
+                                    font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
                                 }
                             },
                             tooltip: {

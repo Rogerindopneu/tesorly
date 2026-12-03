@@ -1,110 +1,237 @@
 <!DOCTYPE html>
-<html lang="pt-br" class="html-cadastro">
+<html lang="pt-BR" class="html-cadastro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro · NEXORA por rogf.software</title>
+
+    <!-- Fontes Sofisticadas de Alta Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="../css/style.css">
-    <title>Cadastro - Tesorly</title>
+
     <style>
+        :root {
+            --bg-principal: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-card-secundario: #F1F5F9;
+            --borda: #CBD5E1;
+            --texto-principal: #0F172A;
+            --texto-secundario: #475569;
+            --destaque-primario: #0284C7;
+            --destaque-primario-hover: #0369A1;
+            --destaque-secundario: #334155;
+            --destaque-secundario-hover: #1E293B;
+            --sucesso: #10B981;
+            --erro: #EF4444;
+            --fonte-principal: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --fonte-sofisticada: 'Space Grotesk', sans-serif;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Arial, sans-serif;
         }
 
-        .body-cadastro {
-            position: relative;
+        body.body-cadastro {
             min-height: 100vh;
-            background-color: #d9c9f5;
-            overflow-x: hidden;
+            background-color: var(--bg-principal);
+            font-family: var(--fonte-principal);
+            color: var(--texto-principal);
             display: flex;
-            align-items: center;
+            align-items: stretch;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* ===== Foto lateral ===== */
-        .foto_cadastro {
-            width: 45%;
-            max-width: 550px;
-            height: 100vh;
-            object-fit: cover;
-            border-radius: 0 50% 50% 0 / 0 45% 45% 0;
-            flex-shrink: 0;
-        }
-
-        /* ===== Botão de voltar ===== */
+        /* ===== Botão de voltar flutuante ===== */
         .butao_cadastro {
-            position: absolute;
-            top: 36px;
-            left: 36px;
-            z-index: 10;
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 100;
         }
 
         .butao_cadastro a {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: #ffffff;
-            color: #5c1a4a;
-            padding: 10px 18px;
+            background: #FFFFFF;
+            color: var(--texto-secundario);
+            border: 1px solid var(--borda);
+            padding: 9px 18px;
             border-radius: 999px;
-            font-weight: 700;
-            font-size: 0.9rem;
+            font-weight: 600;
+            font-size: 0.88rem;
             text-decoration: none;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
             transition: all 0.2s ease;
         }
 
         .butao_cadastro a:hover {
-            background: #5c1a4a;
-            color: #ffffff;
+            background: #FFFFFF;
+            color: var(--destaque-primario);
+            border-color: var(--destaque-primario);
             transform: translateX(-3px);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.15);
         }
 
-        /* ===== Card do Formulário ===== */
-        .form_cadastro {
-            background-color: #f7f3fd;
-            border: 2px solid #5c3d75;
-            border-radius: 24px;
+        /* ===== Coluna Visual Lateral (Desktop) ===== */
+        .coluna_visual_cadastro {
+            flex: 1 1 45%;
+            max-width: 540px;
+            min-height: 100vh;
+            position: relative;
+            background: #0F172A;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 48px;
+        }
+
+        .foto_cadastro {
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
-            max-width: 420px;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.65;
+            filter: contrast(1.05);
+        }
+
+        .visual_overlay_gradiente {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.85) 100%);
+            z-index: 1;
+        }
+
+        .visual_info_box {
+            position: relative;
+            z-index: 2;
+            color: #FFFFFF;
+        }
+
+        .visual_tag_empresa {
+            font-family: var(--fonte-sofisticada);
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #38BDF8;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .visual_titulo_empresa {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.25;
+            letter-spacing: -0.025em;
+            color: #F8FAFC;
+            margin-bottom: 8px;
+        }
+
+        .visual_desc_empresa {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #94A3B8;
+        }
+
+        /* ===== Coluna Principal do Formulário ===== */
+        .coluna_form_cadastro {
+            flex: 1 1 55%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 56px 24px;
+            background-color: var(--bg-principal);
+        }
+
+        /* Card do Formulário */
+        .form_cadastro {
+            background-color: var(--bg-card);
+            border: 1px solid var(--borda);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 440px;
             padding: 36px 32px 32px;
             display: flex;
             flex-direction: column;
-            position: absolute;
-            top: 50%;
-            right: 14%;
-            transform: translateY(-50%);
-            box-shadow: 0 12px 32px rgba(92, 26, 74, 0.15);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            position: relative;
+        }
+
+        .header_card_cadastro {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .brand_logo_wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            text-decoration: none;
+        }
+
+        .brand_icon_box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            background: var(--destaque-primario);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+        }
+
+        .brand_name_cadastro {
+            font-family: var(--fonte-sofisticada);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            color: var(--texto-principal);
+        }
+
+        .brand_name_cadastro span {
+            color: var(--destaque-primario);
         }
 
         .titulo_card_cadastro {
-            color: #5c1a4a;
-            font-size: 1.8rem;
+            color: var(--texto-principal);
+            font-size: 1.7rem;
             font-weight: 800;
-            text-align: center;
-            margin-bottom: 6px;
+            letter-spacing: -0.025em;
+            margin-bottom: 4px;
         }
 
         .subtitulo_card_cadastro {
-            color: #6d5b7e;
+            color: var(--texto-secundario);
             font-size: 0.88rem;
-            text-align: center;
-            margin-bottom: 20px;
         }
 
         /* Banner de Alerta do Formulário */
         .alerta_validacao_topo {
             display: none;
-            background: #FDE8E8;
-            border: 1px solid #F98080;
-            color: #9B1C1C;
-            padding: 10px 14px;
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
+            color: #B91C1C;
+            padding: 11px 14px;
             border-radius: 10px;
             font-size: 0.85rem;
             font-weight: 600;
-            margin-bottom: 16px;
-            animation: fadeIn 0.3s ease;
+            margin-bottom: 18px;
+            animation: fadeIn 0.25s ease;
         }
 
         /* ===== Bloco de cada Campo ===== */
@@ -116,66 +243,75 @@
         }
 
         .label-cadastro {
-            font-size: 0.85rem;
-            color: #3b2348;
-            margin-bottom: 5px;
+            font-size: 0.84rem;
+            color: var(--destaque-secundario);
+            margin-bottom: 6px;
             font-weight: 600;
         }
 
         /* ===== Inputs com feedback visual ===== */
         .input-cadastro {
-            background-color: #ffffff;
-            border: 1.5px solid #d4c5e8;
+            background-color: var(--bg-principal);
+            border: 1.5px solid var(--borda);
             border-radius: 10px;
             padding: 11px 14px;
-            font-size: 0.92rem;
-            color: #333;
+            font-size: 0.94rem;
+            color: var(--texto-principal);
+            font-family: var(--fonte-principal);
             outline: none;
             width: 100%;
             transition: all 0.2s ease;
         }
 
         .input-cadastro:focus {
-            border-color: #5c1a4a;
-            box-shadow: 0 0 0 3px rgba(92, 26, 74, 0.15);
+            background-color: #FFFFFF;
+            border-color: var(--destaque-primario);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
         }
 
         .input-cadastro.valido {
-            border-color: #27AE60 !important;
-            background-color: #F9FFF9;
+            border-color: var(--destaque-primario) !important;
+            background-color: #FFFFFF;
         }
 
         .input-cadastro.invalido {
-            border-color: #E74C3C !important;
-            background-color: #FFF9F9;
+            border-color: var(--erro) !important;
+            background-color: #FEF2F2;
         }
 
-        /* Wrap de senha com botão de visualização */
+        /* Wrap de senha com botão de visualização em ícone SVG de olhinho */
         .senha_wrap {
             position: relative;
             display: flex;
             align-items: center;
+            width: 100%;
         }
 
         .senha_wrap input {
-            padding-right: 42px;
+            padding-right: 44px;
         }
 
         .btn_toggle_senha {
             position: absolute;
-            right: 12px;
-            background: none;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
             border: none;
             cursor: pointer;
-            font-size: 1.15rem;
-            color: #7b658d;
-            padding: 4px;
-            line-height: 1;
-            transition: color 0.2s ease;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748B;
+            border-radius: 6px;
+            transition: color 0.18s ease, background 0.18s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .btn_toggle_senha:hover {
-            color: #5c1a4a;
+            color: var(--destaque-primario);
+            background: rgba(2, 132, 199, 0.08);
         }
 
         /* Mensagens de validação instantânea */
@@ -194,17 +330,17 @@
         }
 
         .msg_campo.erro {
-            color: #C0392B;
+            color: var(--erro);
         }
 
         .msg_campo.sucesso {
-            color: #1E8449;
+            color: var(--sucesso);
         }
 
         /* ===== Requisitos e Força da Senha ===== */
         .box_seguranca_senha {
-            background: #ffffff;
-            border: 1.5px solid #e5daf3;
+            background: var(--bg-card-secundario);
+            border: 1px solid var(--borda);
             border-radius: 12px;
             padding: 12px 14px;
             margin: 6px 0 14px;
@@ -218,8 +354,8 @@
         }
 
         .label_forca_titulo {
-            font-size: 0.78rem;
-            color: #5c3d75;
+            font-size: 0.76rem;
+            color: var(--texto-secundario);
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -232,8 +368,8 @@
 
         /* Barra de Força da Senha */
         .trilha_forca_senha {
-            height: 6px;
-            background: #eee;
+            height: 5px;
+            background: #CBD5E1;
             border-radius: 999px;
             overflow: hidden;
             margin-bottom: 10px;
@@ -258,9 +394,9 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 0.8rem;
+            font-size: 0.79rem;
             font-weight: 600;
-            color: #887898;
+            color: var(--texto-secundario);
             transition: color 0.2s ease;
         }
 
@@ -273,52 +409,52 @@
             justify-content: center;
             font-size: 0.65rem;
             font-weight: 900;
-            background: #E8E2F2;
-            color: #8A7E9C;
+            background: #E2E8F0;
+            color: #64748B;
             transition: all 0.25s ease;
             flex-shrink: 0;
         }
 
-        /* Regra cumprida (verde com checkmark) */
+        /* Regra cumprida */
         .item_regra_senha.valido {
-            color: #1E8449;
+            color: #047857;
         }
 
         .item_regra_senha.valido .icone_regra {
-            background: #27AE60;
-            color: #ffffff;
-            box-shadow: 0 0 6px rgba(39, 174, 96, 0.4);
-            transform: scale(1.1);
+            background: #10B981;
+            color: #FFFFFF;
+            box-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
+            transform: scale(1.05);
         }
 
         /* Regra inválida / pendente */
         .item_regra_senha.invalido {
-            color: #C0392B;
+            color: #B91C1C;
         }
 
         .item_regra_senha.invalido .icone_regra {
-            background: #FDEDED;
-            color: #E74C3C;
+            background: #FEE2E2;
+            color: #EF4444;
         }
 
         /* ===== Checkbox Empresário ===== */
         .box_checkbox_emp {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             margin: 4px 0 18px;
         }
 
         .box_checkbox_emp input[type="checkbox"] {
             width: 18px;
             height: 18px;
-            accent-color: #5c1a4a;
+            accent-color: var(--destaque-primario);
             cursor: pointer;
         }
 
         .box_checkbox_emp label {
             font-size: 0.88rem;
-            color: #3b2348;
+            color: var(--texto-principal);
             font-weight: 600;
             cursor: pointer;
         }
@@ -331,36 +467,41 @@
 
         .login-cadastro {
             font-size: 0.88rem;
-            color: #4b3658;
+            color: var(--texto-secundario);
         }
 
         .login-cadastro a {
-            color: #5c1a4a;
+            color: var(--destaque-primario);
             font-weight: 700;
             text-decoration: none;
+            transition: color 0.15s ease;
         }
 
         .login-cadastro a:hover {
+            color: var(--destaque-primario-hover);
             text-decoration: underline;
         }
 
         /* ===== Botão Submit ===== */
         .submit-cadastro {
-            background: linear-gradient(135deg, #5c1a4a 0%, #7d2666 100%);
-            color: #ffffff;
+            background: var(--destaque-primario);
+            color: #FFFFFF;
             border: none;
-            border-radius: 12px;
-            padding: 14px;
-            font-size: 1rem;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 0.98rem;
             font-weight: 700;
+            font-family: var(--fonte-principal);
             cursor: pointer;
-            box-shadow: 0 6px 16px rgba(92, 26, 74, 0.25);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
             transition: all 0.2s ease;
+            width: 100%;
         }
 
         .submit-cadastro:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(92, 26, 74, 0.35);
+            background: var(--destaque-primario-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
         }
 
         .submit-cadastro:active {
@@ -369,13 +510,13 @@
 
         /* Animação de tremor para erro de envio */
         @keyframes shakeForm {
-            0%, 100% { transform: translateY(-50%) translateX(0); }
-            20%, 60% { transform: translateY(-50%) translateX(-8px); }
-            40%, 80% { transform: translateY(-50%) translateX(8px); }
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
         }
 
         .form_shake {
-            animation: shakeForm 0.45s ease;
+            animation: shakeForm 0.4s ease;
         }
 
         @keyframes fadeIn {
@@ -385,119 +526,152 @@
 
         /* Responsividade */
         @media (max-width: 960px) {
-            .foto_cadastro {
+            .coluna_visual_cadastro {
                 display: none;
             }
-            .body-cadastro {
-                display: flex;
-                justify-content: center;
-                padding: 80px 20px 40px;
+            .coluna_form_cadastro {
+                flex: 1 1 100%;
+                padding: 76px 18px 40px;
             }
             .form_cadastro {
-                position: static;
-                transform: none;
-                margin: 0 auto;
-            }
-            @keyframes shakeForm {
-                0%, 100% { transform: translateX(0); }
-                20%, 60% { transform: translateX(-8px); }
-                40%, 80% { transform: translateX(8px); }
+                padding: 28px 22px;
             }
         }
     </style>
 </head>
 <body class="body-cadastro">
 
+    <!-- Botão de Voltar -->
     <div class="butao_cadastro">
-        <a href="../index.php">← Voltar ao início</a>
+        <a href="../index.php">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Voltar ao início
+        </a>
     </div>
 
-    <img src="../imagens/cabelo.png" alt="Foto salão" class="foto_cadastro">
-
-    <form action="../saves/save_user.php" method="post" id="form" class="form_cadastro" enctype="multipart/form-data" novalidate>
-        <h1 class="titulo_card_cadastro">Criar Conta</h1>
-        <p class="subtitulo_card_cadastro">Junte-se à comunidade Tesorly</p>
-
-        <!-- Banner de erro caso tente enviar inválido -->
-        <div id="alerta_erro_topo" class="alerta_validacao_topo" role="alert"></div>
-
-        <!-- Campo Nome Completo -->
-        <div class="form-content-cadastro">
-            <label for="name" class="label-cadastro">Nome Completo:</label>
-            <input type="text" id="name" name="nome" class="input-cadastro" placeholder="Ex: Maria Silva" required autocomplete="name">
-            <span id="msg_nome" class="msg_campo"></span>
+    <!-- Coluna Lateral com Imagem Conceitual -->
+    <aside class="coluna_visual_cadastro" aria-hidden="true">
+        <img src="../imagens/cabelo.png" alt="Espaço NEXORA" class="foto_cadastro">
+        <div class="visual_overlay_gradiente"></div>
+        <div class="visual_info_box">
+            <span class="visual_tag_empresa">Plataforma NEXORA</span>
+            <h2 class="visual_titulo_empresa">Gestão e estética em harmonia.</h2>
+            <p class="visual_desc_empresa">Conectamos os melhores profissionais da beleza aos seus clientes de forma rápida, inteligente e profissional.</p>
         </div>
+    </aside>
 
-        <!-- Campo Email -->
-        <div class="form-content-cadastro">
-            <label for="email" class="label-cadastro">Email:</label>
-            <input type="email" id="email" name="email" class="input-cadastro" placeholder="Ex: maria@email.com" required autocomplete="email">
-            <span id="msg_email" class="msg_campo"></span>
-        </div>
-
-        <!-- Campo Telefone com Máscara Dinâmica -->
-        <div class="form-content-cadastro">
-            <label for="telefone" class="label-cadastro">Telefone / WhatsApp:</label>
-            <input type="tel" id="telefone" name="telefone" maxlength="15" class="input-cadastro" placeholder="(11) 98765-4321" required autocomplete="tel">
-            <span id="msg_telefone" class="msg_campo"></span>
-        </div>
-
-        <!-- Campo Foto de perfil -->
-        <div class="form-content-cadastro">
-            <label for="prod_fotos" class="label-cadastro">Foto de perfil (opcional):</label>
-            <input type="file" id="prod_fotos" name="prod_fotos" accept="image/jpeg,image/png,image/webp" class="input-cadastro">
-        </div>
-
-        <!-- Campo Senha com botão Ver/Ocultar -->
-        <div class="form-content-cadastro" style="margin-bottom: 6px;">
-            <label for="senha" class="label-cadastro">Senha:</label>
-            <div class="senha_wrap">
-                <input type="password" id="senha" name="senha" class="input-cadastro" placeholder="Crie uma senha forte" required autocomplete="new-password">
-                <button type="button" id="btn_toggle_senha" class="btn_toggle_senha" aria-label="Mostrar ou ocultar senha">Mostrar</button>
-            </div>
-        </div>
-
-        <!-- Caixa estilizada com força e requisitos da senha -->
-        <div class="box_seguranca_senha">
-            <div class="topo_forca_senha">
-                <span class="label_forca_titulo">Força da senha:</span>
-                <span id="txt_forca_senha" class="status_forca_texto" style="color: #999;">Digite a senha</span>
-            </div>
-            
-            <div class="trilha_forca_senha">
-                <div id="barra_forca_senha" class="preenchimento_forca_senha"></div>
+    <!-- Coluna com o Formulário de Cadastro -->
+    <main class="coluna_form_cadastro">
+        <form action="../saves/save_user.php" method="post" id="form" class="form_cadastro" enctype="multipart/form-data" novalidate>
+            <div class="header_card_cadastro">
+                <a href="../index.php" class="brand_logo_wrap">
+                    <span class="brand_icon_box" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="16 18 22 12 16 6"></polyline>
+                            <polyline points="8 6 2 12 8 18"></polyline>
+                        </svg>
+                    </span>
+                    <span class="brand_name_cadastro">rogf<span>.software</span></span>
+                </a>
+                <h1 class="titulo_card_cadastro">Criar Conta</h1>
+                <p class="subtitulo_card_cadastro">Junte-se à plataforma <strong>NEXORA</strong></p>
             </div>
 
-            <ul class="lista_regras_senha">
-                <li id="regra-quantidade" class="item_regra_senha">
-                    <span class="icone_regra">✕</span>
-                    <span>Mínimo de 8 caracteres</span>
-                </li>
-                <li id="regra-numero" class="item_regra_senha">
-                    <span class="icone_regra">✕</span>
-                    <span>Pelo menos 1 número (0 a 9)</span>
-                </li>
-                <li id="regra-maius" class="item_regra_senha">
-                    <span class="icone_regra">✕</span>
-                    <span>Pelo menos 1 letra maiúscula (A a Z)</span>
-                </li>
-            </ul>
-        </div>
+            <!-- Banner de erro caso tente enviar inválido -->
+            <div id="alerta_erro_topo" class="alerta_validacao_topo" role="alert"></div>
 
-        <!-- Checkbox Sou empresário -->
-        <div class="box_checkbox_emp">
-            <input type="checkbox" id="sou_emp" name="sou_emp">
-            <label for="sou_emp">Quero cadastrar como Profissional / Salão</label>
-        </div>
+            <!-- Campo Nome Completo -->
+            <div class="form-content-cadastro">
+                <label for="name" class="label-cadastro">Nome Completo</label>
+                <input type="text" id="name" name="nome" class="input-cadastro" placeholder="Ex: Maria Silva" required autocomplete="name">
+                <span id="msg_nome" class="msg_campo"></span>
+            </div>
 
-        <div class="registro-cadastro">
-            <p class="login-cadastro">Já tem uma conta? <a href="../login.php">Faça login</a></p>
-        </div>
+            <!-- Campo Email -->
+            <div class="form-content-cadastro">
+                <label for="email" class="label-cadastro">E-mail</label>
+                <input type="email" id="email" name="email" class="input-cadastro" placeholder="Ex: maria@email.com" required autocomplete="email">
+                <span id="msg_email" class="msg_campo"></span>
+            </div>
 
-        <input type="submit" value="Finalizar Cadastro" id="cadastro" class="submit-cadastro">
-    </form>
+            <!-- Campo Telefone com Máscara Dinâmica (Suporta 8 e 9 dígitos: (62) 98765-4321) -->
+            <div class="form-content-cadastro">
+                <label for="telefone" class="label-cadastro">Telefone / WhatsApp</label>
+                <input type="tel" id="telefone" name="telefone" maxlength="15" class="input-cadastro" placeholder="(62) 98765-4321" required autocomplete="tel">
+                <span id="msg_telefone" class="msg_campo"></span>
+            </div>
 
-    <!-- JavaScript Avançado de Validação em Tempo Real -->
+            <!-- Campo Foto de perfil -->
+            <div class="form-content-cadastro">
+                <label for="prod_fotos" class="label-cadastro">Foto de perfil (opcional)</label>
+                <input type="file" id="prod_fotos" name="prod_fotos" accept="image/jpeg,image/png,image/webp" class="input-cadastro">
+            </div>
+
+            <!-- Campo Senha com botão de olhinho SVG -->
+            <div class="form-content-cadastro" style="margin-bottom: 6px;">
+                <label for="senha" class="label-cadastro">Senha</label>
+                <div class="senha_wrap">
+                    <input type="password" id="senha" name="senha" class="input-cadastro" placeholder="Crie uma senha forte" required autocomplete="new-password">
+                    <button type="button" id="btn_toggle_senha" class="btn_toggle_senha" aria-label="Mostrar ou ocultar senha">
+                        <!-- Olho Aberto -->
+                        <svg id="icone_olho_aberto" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <!-- Olho Fechado (Slash) -->
+                        <svg id="icone_olho_fechado" style="display: none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Caixa estilizada com força e requisitos da senha -->
+            <div class="box_seguranca_senha">
+                <div class="topo_forca_senha">
+                    <span class="label_forca_titulo">Segurança da senha:</span>
+                    <span id="txt_forca_senha" class="status_forca_texto" style="color: #64748B;">Digite a senha</span>
+                </div>
+                
+                <div class="trilha_forca_senha">
+                    <div id="barra_forca_senha" class="preenchimento_forca_senha"></div>
+                </div>
+
+                <ul class="lista_regras_senha">
+                    <li id="regra-quantidade" class="item_regra_senha">
+                        <span class="icone_regra">✕</span>
+                        <span>Mínimo de 8 caracteres</span>
+                    </li>
+                    <li id="regra-numero" class="item_regra_senha">
+                        <span class="icone_regra">✕</span>
+                        <span>Pelo menos 1 número (0 a 9)</span>
+                    </li>
+                    <li id="regra-maius" class="item_regra_senha">
+                        <span class="icone_regra">✕</span>
+                        <span>Pelo menos 1 letra maiúscula (A a Z)</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Checkbox Sou empresário -->
+            <div class="box_checkbox_emp">
+                <input type="checkbox" id="sou_emp" name="sou_emp">
+                <label for="sou_emp">Cadastrar como Profissional / Salão</label>
+            </div>
+
+            <div class="registro-cadastro">
+                <p class="login-cadastro">Já tem uma conta? <a href="../login.php">Acessar conta</a></p>
+            </div>
+
+            <input type="submit" value="Finalizar Cadastro" id="cadastro" class="submit-cadastro">
+        </form>
+    </main>
+
+    <!-- JavaScript Avançado de Validação e Máscara -->
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('form');
@@ -514,6 +688,8 @@
 
         const campoSenha = document.getElementById('senha');
         const btnToggleSenha = document.getElementById('btn_toggle_senha');
+        const iconeAberto = document.getElementById('icone_olho_aberto');
+        const iconeFechado = document.getElementById('icone_olho_fechado');
         const barraForca = document.getElementById('barra_forca_senha');
         const txtForca = document.getElementById('txt_forca_senha');
 
@@ -522,12 +698,20 @@
         const regraMaius = document.getElementById('regra-maius');
 
         // ==========================================
-        // 1. Alternar visualização da senha
+        // 1. Alternar visualização da senha (Ícone Olho SVG)
         // ==========================================
         btnToggleSenha.addEventListener('click', function () {
             const ehPassword = campoSenha.type === 'password';
             campoSenha.type = ehPassword ? 'text' : 'password';
-            btnToggleSenha.textContent = ehPassword ? 'Ocultar' : 'Mostrar';
+            if (ehPassword) {
+                iconeAberto.style.display = 'none';
+                iconeFechado.style.display = 'block';
+                btnToggleSenha.setAttribute('aria-label', 'Ocultar senha');
+            } else {
+                iconeAberto.style.display = 'block';
+                iconeFechado.style.display = 'none';
+                btnToggleSenha.setAttribute('aria-label', 'Mostrar senha');
+            }
         });
 
         // ==========================================
@@ -561,27 +745,27 @@
             if (val.length === 0) {
                 barraForca.style.width = '0%';
                 txtForca.textContent = 'Digite a senha';
-                txtForca.style.color = '#999';
+                txtForca.style.color = '#64748B';
                 campoSenha.classList.remove('valido', 'invalido');
             } else if (pontuacao === 1) {
                 barraForca.style.width = '33%';
-                barraForca.style.backgroundColor = '#E74C3C';
+                barraForca.style.backgroundColor = '#EF4444';
                 txtForca.textContent = 'Fraca';
-                txtForca.style.color = '#E74C3C';
+                txtForca.style.color = '#EF4444';
                 campoSenha.classList.remove('valido');
                 campoSenha.classList.add('invalido');
             } else if (pontuacao === 2) {
                 barraForca.style.width = '66%';
-                barraForca.style.backgroundColor = '#F39C12';
+                barraForca.style.backgroundColor = '#F59E0B';
                 txtForca.textContent = 'Média';
-                txtForca.style.color = '#F39C12';
+                txtForca.style.color = '#F59E0B';
                 campoSenha.classList.remove('valido');
                 campoSenha.classList.add('invalido');
             } else if (pontuacao === 3) {
                 barraForca.style.width = '100%';
-                barraForca.style.backgroundColor = '#27AE60';
+                barraForca.style.backgroundColor = '#0284C7';
                 txtForca.textContent = 'Forte';
-                txtForca.style.color = '#27AE60';
+                txtForca.style.color = '#0284C7';
                 campoSenha.classList.remove('invalido');
                 campoSenha.classList.add('valido');
             }
@@ -657,16 +841,17 @@
 
         // ==========================================
         // 5. Máscara e Validação de Telefone
+        // Suporta tanto 9 dígitos quanto 8 dígitos
         // ==========================================
         function aplicarMascaraTelefone(e) {
             let val = e.target.value.replace(/\D/g, '');
             if (val.length > 11) val = val.substring(0, 11);
 
             if (val.length > 10) {
-                // (11) 98765-4321
+                // (62) 98765-4321
                 val = val.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
             } else if (val.length > 5) {
-                // (11) 9876-5432
+                // (62) 8765-4321
                 val = val.replace(/^(\d{2})(\d{4})(\d{0,4})$/, '($1) $2-$3');
             } else if (val.length > 2) {
                 val = val.replace(/^(\d{2})(\d{0,5})$/, '($1) $2');
@@ -697,7 +882,7 @@
                 return true;
             } else {
                 msgTel.className = 'msg_campo ativa erro';
-                msgTel.textContent = 'Digite o DDD e o número completo';
+                msgTel.textContent = 'Digite o DDD e o número completo (8 ou 9 dígitos)';
                 campoTel.classList.remove('valido');
                 campoTel.classList.add('invalido');
                 return false;
@@ -727,7 +912,7 @@
                 let motivos = [];
                 if (!nomeOk) motivos.push('Nome completo (nome e sobrenome)');
                 if (!emailOk) motivos.push('E-mail válido');
-                if (!telOk) motivos.push('Telefone de contato');
+                if (!telOk) motivos.push('Telefone de contato válido');
                 if (!senhaOk) motivos.push('Senha atendendo todos os 3 requisitos');
 
                 alertaTopo.style.display = 'block';

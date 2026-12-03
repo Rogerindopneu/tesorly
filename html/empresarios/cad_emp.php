@@ -54,8 +54,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
-    <title>Cadastro de Profissional - Tesorly</title>
+    <title>Cadastro Profissional · NEXORA</title>
     <style>
         * {
             box-sizing: border-box;
@@ -64,9 +67,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .body-empresario {
             margin: 0;
             min-height: 100vh;
-            background: #ECE7F6;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            color: #1e1e24;
+            background: #F8FAFC;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: #0F172A;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -89,10 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             max-width: 520px;
             padding: 36px 40px;
-            border: 1px solid #dcd3ea;
-            border-radius: 12px;
-            background: #ffffff;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #CBD5E1;
+            border-radius: 18px;
+            background: #FFFFFF;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
         }
 
         .empresario-topo {
@@ -102,8 +105,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .empresario-voltar {
             font-size: 0.88rem;
             text-decoration: none;
-            color: #554477;
-            font-weight: 500;
+            color: #475569;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -111,22 +114,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .empresario-voltar:hover {
-            color: #2b1f40;
+            color: #0284C7;
         }
 
         .empresario-titulo {
             margin: 0 0 6px;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #1e1e24;
-            letter-spacing: -0.02em;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0F172A;
+            font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.025em;
         }
 
         .empresario-subtitulo {
             font-size: 0.9rem;
-            color: #64748b;
+            color: #475569;
             margin: 0 0 24px;
-            line-height: 1.4;
+            line-height: 1.5;
         }
 
         .empresario-form .form-content {
@@ -136,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .empresario-form label {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 600;
             color: #334155;
             margin-bottom: 6px;
@@ -144,20 +148,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .empresario-form input[type="text"] {
-            height: 42px;
+            height: 44px;
             padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #ffffff;
-            font-size: 0.92rem;
-            color: #0f172a;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 10px;
+            background: #F8FAFC;
+            font-size: 0.94rem;
+            color: #0F172A;
+            font-family: inherit;
             outline: none;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
         }
 
         .empresario-form input[type="text"]:focus {
-            border-color: #6B2F5C;
-            box-shadow: 0 0 0 3px rgba(107, 47, 92, 0.12);
+            background: #FFFFFF;
+            border-color: #0284C7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
         }
 
         /* ---------- Seletor de segmento ---------- */
@@ -247,50 +253,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         /* Estado selecionado profissional */
         .nicho-card.selecionado {
-            border-color: #6B2F5C;
-            background: #FAF7FC;
+            border-color: #0284C7;
+            background: #F0F9FF;
         }
 
         .nicho-card.selecionado .nicho-titulo {
-            color: #4A1D5C;
+            color: #0369A1;
         }
 
         .nicho-card.selecionado .nicho-radio-indicator {
-            border-color: #6B2F5C;
+            border-color: #0284C7;
         }
 
         .nicho-card.selecionado .nicho-radio-dot {
-            background: #6B2F5C;
+            background: #0284C7;
         }
 
         /* Estilo selecionado barbearia */
         .nicho-card[data-nicho="barbearia"].selecionado {
-            border-color: #262930;
-            background: #18191D;
+            border-color: #334155;
+            background: #F1F5F9;
         }
 
         .nicho-card[data-nicho="barbearia"].selecionado .nicho-titulo {
-            color: #E2E8F0;
+            color: #0F172A;
         }
 
         .nicho-card[data-nicho="barbearia"].selecionado .nicho-desc {
-            color: #94A3B8;
+            color: #475569;
         }
 
         .nicho-card[data-nicho="barbearia"].selecionado .nicho-radio-indicator {
-            border-color: #C5A059;
+            border-color: #334155;
         }
 
         .nicho-card[data-nicho="barbearia"].selecionado .nicho-radio-dot {
-            background: #C5A059;
+            background: #334155;
         }
 
         .aviso_horarios_info {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
             padding: 10px 14px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: #475569;
             margin: 4px 0 18px;
             line-height: 1.45;
@@ -300,38 +306,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             height: 44px;
             border: none;
-            border-radius: 8px;
-            background: #6B2F5C;
+            border-radius: 10px;
+            background: #0284C7;
             color: #ffffff;
-            font-weight: 600;
-            font-size: 0.94rem;
+            font-weight: 700;
+            font-size: 0.96rem;
             cursor: pointer;
-            transition: background 0.15s ease;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+            transition: all 0.2s ease;
         }
 
         .empresario-submit:hover {
-            background: #542247;
+            background: #0369A1;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
         }
 
         .mensagem {
             text-align: left;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
+            color: #B91C1C;
             padding: 10px 14px;
-            border-radius: 6px;
-            font-size: 0.84rem;
-            font-weight: 500;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
             margin-bottom: 16px;
         }
 
         /* ---------- lado direito (foto) ---------- */
         .empresario-direita {
             overflow: hidden;
-            background: #1e1526;
+            background: #0F172A;
         }
 
         .empresario-foto {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.75;
+        }
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -367,7 +381,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
 
                 <h1 class="empresario-titulo">Cadastro profissional</h1>
-                <p class="empresario-subtitulo">Configure seu perfil de atendimento no Tesorly</p>
+                <p class="empresario-subtitulo">Configure seu perfil de atendimento no NEXORA</p>
 
                 <?php if ($mensagem): ?>
                     <p class="mensagem"><?= htmlspecialchars($mensagem) ?></p>

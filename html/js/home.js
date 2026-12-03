@@ -212,11 +212,11 @@
 
         // ---------- menu: marca o link da seção que está na tela ----------
         var links = {
-            '#home':   document.querySelector('.nav_list_index a[href="#home"]'),
-            '#sarolau': document.querySelector('.nav_list_index a[href="#sarolau"]')
+            '#home': document.querySelector('.nav_list_index a[href="#home"]'),
+            '#rogf': document.querySelector('.nav_list_index a[href="#rogf"]')
         };
-        // seções "features" e "comments" fazem parte de "Sobre o site"
-        var secaoParaLink = { home: '#home', features: '#home', comments: '#home', sarolau: '#sarolau' };
+        // seções fazem parte de navegação suave
+        var secaoParaLink = { home: '#home', carrossel: '#home', features: '#home', comments: '#home', rogf: '#rogf' };
 
         if ('IntersectionObserver' in window) {
             var obsMenu = new IntersectionObserver(function (entradas) {
@@ -231,11 +231,96 @@
                         if (ativo) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
                     });
                 });
-            }, { rootMargin: '-45% 0px -50% 0px' }); // faixa fina no meio da tela
+            }, { rootMargin: '-45% 0px -50% 0px' });
             Object.keys(secaoParaLink).forEach(function (id) {
                 var s = document.getElementById(id);
                 if (s) { obsMenu.observe(s); }
             });
+        }
+
+        // ==============================================================
+        // CARROSSEL INTERATIVO (Scroll do mouse, arraste com dedo/mouse)
+        // ==============================================================
+        var trilha = document.getElementById('carrossel_trilha');
+        var btnPrev = document.getElementById('btn_carrossel_prev');
+        var btnNext = document.getElementById('btn_carrossel_next');
+        var dots = Array.prototype.slice.call(document.querySelectorAll('.carrossel_dot'));
+
+        if (trilha) {
+            // 1. Scroll do mouse (Roda do mouse rola na horizontal suavemente)
+            trilha.addEventListener('wheel', function (e) {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    e.preventDefault();
+                    trilha.scrollBy({ left: e.deltaY * 2.2, behavior: 'smooth' });
+                }
+            }, { passive: false });
+
+            // 2. Arraste com o mouse (Desktop)
+            var isDown = false;
+            var startX = 0;
+            var scrollLeftInit = 0;
+
+            trilha.addEventListener('mousedown', function (e) {
+                isDown = true;
+                trilha.classList.add('arrastando');
+                startX = e.pageX - trilha.offsetLeft;
+                scrollLeftInit = trilha.scrollLeft;
+            });
+
+            window.addEventListener('mouseup', function () {
+                if (isDown) {
+                    isDown = false;
+                    trilha.classList.remove('arrastando');
+                }
+            });
+
+            trilha.addEventListener('mousemove', function (e) {
+                if (!isDown) return;
+                e.preventDefault();
+                var x = e.pageX - trilha.offsetLeft;
+                var walk = (x - startX) * 1.6;
+                trilha.scrollLeft = scrollLeftInit - walk;
+            });
+
+            // 3. Setas anteriores e próximos
+            function rolarParaSlide(indice) {
+                var slides = trilha.querySelectorAll('.slide_card');
+                if (slides[indice]) {
+                    slides[indice].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            }
+
+            if (btnPrev) {
+                btnPrev.addEventListener('click', function () {
+                    var slideLargura = trilha.clientWidth;
+                    trilha.scrollBy({ left: -slideLargura, behavior: 'smooth' });
+                });
+            }
+
+            if (btnNext) {
+                btnNext.addEventListener('click', function () {
+                    var slideLargura = trilha.clientWidth;
+                    trilha.scrollBy({ left: slideLargura, behavior: 'smooth' });
+                });
+            }
+
+            // 4. Indicadores de pontos (dots)
+            dots.forEach(function (dot, i) {
+                dot.addEventListener('click', function () {
+                    rolarParaSlide(i);
+                });
+            });
+
+            function atualizarDots() {
+                var scroll = trilha.scrollLeft;
+                var largura = trilha.clientWidth || 1;
+                var ativo = Math.round(scroll / largura);
+                dots.forEach(function (d, i) {
+                    d.classList.toggle('ativo', i === ativo);
+                });
+            }
+
+            trilha.addEventListener('scroll', atualizarDots, { passive: true });
         }
 
         pedirFrame(); // estado inicial (progresso, cabeçalho, hero)

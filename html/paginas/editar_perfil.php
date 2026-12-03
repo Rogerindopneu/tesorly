@@ -99,7 +99,7 @@ $vTelefone = $_POST['telefone'] ?? $usuario['user_telefone'];
 
     <div class="campo_painel">
         <label for="telefone">Telefone</label>
-        <input type="text" id="telefone" name="telefone" maxlength="14" required value="<?= htmlspecialchars((string)$vTelefone) ?>">
+        <input type="text" id="telefone" name="telefone" maxlength="15" required value="<?= htmlspecialchars((string)$vTelefone) ?>">
     </div>
 
     <div class="campo_painel">

@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS `mydb`.`usuarios` (
   `user_nome` VARCHAR(255) NULL,
   `user_email` VARCHAR(255) NULL,
   `user_senha` VARCHAR(255) NULL,
-  `user_telefone` CHAR(14) NULL,
+  `user_telefone` VARCHAR(20) NULL,
   `user_fotos` VARCHAR(45) NULL,
   PRIMARY KEY (`idusuarios`),
   UNIQUE INDEX `user_email_UNIQUE` (`user_email` ASC) VISIBLE
@@ -167,6 +167,32 @@ CREATE TABLE IF NOT EXISTS `mydb`.`emp_user` (
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `fk_emp_user_usuarios1`
+    FOREIGN KEY (`usuarios_idusuarios`)
+    REFERENCES `mydb`.`usuarios` (`idusuarios`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- anamnese (ficha de anamnese exclusiva do profissional por cliente)
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `mydb`.`anamnese` (
+  `idanamnese` INT NOT NULL AUTO_INCREMENT,
+  `empresario_idempresario` INT NOT NULL,
+  `usuarios_idusuarios` INT NOT NULL,
+  `anam_conteudo` LONGTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `anam_criado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `anam_atualizado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`idanamnese`),
+  UNIQUE INDEX `uk_anamnese_profissional_cliente` (`empresario_idempresario` ASC, `usuarios_idusuarios` ASC) VISIBLE,
+  INDEX `fk_anamnese_empresario_idx` (`empresario_idempresario` ASC) VISIBLE,
+  INDEX `fk_anamnese_usuarios_idx` (`usuarios_idusuarios` ASC) VISIBLE,
+  CONSTRAINT `fk_anamnese_empresario`
+    FOREIGN KEY (`empresario_idempresario`)
+    REFERENCES `mydb`.`empresario` (`idempresario`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_anamnese_usuarios`
     FOREIGN KEY (`usuarios_idusuarios`)
     REFERENCES `mydb`.`usuarios` (`idusuarios`)
     ON DELETE CASCADE

@@ -21,7 +21,7 @@ if (!is_string($pagina)) {
 }
 
 $paginasPermitidas = ['agenda', 'avalie', 'perfil', 'profissionais', 'profissional', 'editar_perfil'];
-$paginasEmpresario = ['servicos', 'meus_servicos', 'meus_horarios', 'clientes'];
+$paginasEmpresario = ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente'];
 
 if ($ehEmpresario) {
     $paginasPermitidas = array_merge($paginasPermitidas, $paginasEmpresario);
