@@ -972,3 +972,727 @@ body.tema-barbearia .estrelas_capsule {
 }
 
 
+
+/* =========================================================
+   FICHA DE ANAMNESE (exclusivo do profissional)
+   ========================================================= */
+
+/* Garante que o atributo hidden funcione mesmo em elementos com display:flex */
+.anamnese_card [hidden],
+.item_cliente_painel [hidden] {
+    display: none !important;
+}
+
+/* ---------- Lista "Meus clientes" ---------- */
+.item_cliente_painel {
+    align-items: center;
+}
+
+.info_cliente_painel {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.linha_nome_cliente_painel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.badge_anamnese_status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.badge_anamnese_status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge_anamnese_status.registrada {
+    background: #ECFDF5;
+    color: #047857;
+    border-color: #A7F3D0;
+}
+
+.badge_anamnese_status.pendente {
+    background: var(--cor-bg, #F1F5F9);
+    color: var(--cor-aviso, #64748B);
+    border-color: var(--cor-borda-card, #E2E8F0);
+}
+
+/* ---------- Card da ficha ---------- */
+.anamnese_card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.anamnese_card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--cor-destaque, #0284C7);
+}
+
+.anamnese_topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--cor-borda-card, #E2E8F0);
+}
+
+.anamnese_titulo_bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.anamnese_titulo_linha {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.anamnese_titulo_linha .titulo_agenda {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+}
+
+.anamnese_selo_privado {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--cor-badge-bg, #E2E8F0);
+    color: var(--cor-badge-texto, #0F172A);
+    border: 1px solid var(--cor-badge-borda, #CBD5E1);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.anamnese_meta_data {
+    font-size: 0.82rem;
+    color: var(--cor-aviso, #64748B);
+}
+
+.anamnese_meta_data strong {
+    color: var(--cor-card-texto, #334155);
+    font-weight: 700;
+}
+
+.anamnese_aviso_vazio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px dashed var(--cor-borda-card, #CBD5E1);
+    color: var(--cor-card-texto, #334155);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.anamnese_aviso_vazio::before {
+    content: "✎";
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--cor-card, #FFFFFF);
+    color: var(--cor-destaque, #0284C7);
+    border: 1px solid var(--cor-borda-card, #E2E8F0);
+    font-size: 0.95rem;
+}
+
+/* ---------- Formulário / caixa de texto livre ---------- */
+.anamnese_form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sr_only_anamnese {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.anamnese_textarea {
+    width: 100%;
+    min-height: 260px;
+    padding: 18px 20px;
+    border: 1.5px solid var(--cor-input-borda, #CBD5E1);
+    border-radius: 14px;
+    background: var(--cor-input-bg, #FFFFFF);
+    color: var(--cor-input-texto, #0F172A);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 0.97rem;
+    line-height: 1.75;
+    resize: vertical;
+    overflow-y: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.anamnese_textarea::placeholder {
+    color: var(--cor-aviso, #94A3B8);
+    opacity: 0.85;
+}
+
+.anamnese_textarea:focus {
+    outline: none;
+    border-color: var(--cor-destaque, #0284C7);
+    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12);
+}
+
+/* Modo consulta (somente leitura) */
+.anamnese_textarea.modo_leitura {
+    background: var(--cor-bg, #F8FAFC);
+    border-style: solid;
+    border-color: var(--cor-borda-card, #E2E8F0);
+    border-left: 4px solid var(--cor-destaque, #0284C7);
+    cursor: default;
+    resize: none;
+}
+
+.anamnese_textarea.modo_leitura:focus {
+    box-shadow: none;
+    border-color: var(--cor-borda-card, #E2E8F0);
+    border-left-color: var(--cor-destaque, #0284C7);
+}
+
+.anamnese_dica {
+    font-size: 0.8rem;
+}
+
+.anamnese_rodape_form {
+    justify-content: flex-end;
+    padding-top: 4px;
+}
+
+.anamnese_rodape_form .botao_agenda {
+    min-width: 140px;
+    text-align: center;
+}
+
+/* ---------- Responsividade ---------- */
+@media (max-width: 560px) {
+    .anamnese_card {
+        padding: 18px 14px;
+    }
+    .anamnese_topo {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    #anamnese_acoes_leitura .botao_agenda {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+    .anamnese_textarea {
+        min-height: 220px;
+        padding: 14px;
+        font-size: 0.95rem;
+    }
+    .anamnese_rodape_form {
+        flex-direction: column-reverse;
+    }
+    .anamnese_rodape_form .botao_agenda {
+        width: 100%;
+    }
+    .item_cliente_painel .acoes_agenda {
+        width: 100%;
+    }
+    .item_cliente_painel .acoes_agenda .botao_agenda {
+        flex: 1;
+        text-align: center;
+    }
+}
+
+/* ---------- Tema Barbearia (fundo escuro) ---------- */
+body.tema-barbearia .anamnese_textarea {
+    background: #141416;
+    color: #F1F5F9;
+    border-color: #334155;
+}
+
+body.tema-barbearia .anamnese_textarea.modo_leitura {
+    background: #1A1C20;
+    border-color: #282B32;
+    border-left-color: #C5A059;
+}
+
+body.tema-barbearia .anamnese_textarea:focus {
+    border-color: #C5A059;
+    box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.18);
+}
+
+body.tema-barbearia .anamnese_aviso_vazio {
+    background: #1A1C20;
+    border-color: #383C48;
+    color: #CBD5E1;
+}
+
+body.tema-barbearia .anamnese_aviso_vazio::before {
+    background: #202227;
+    border-color: #383C48;
+}
+
+body.tema-barbearia .badge_anamnese_status.registrada {
+    background: rgba(46, 204, 113, 0.12);
+    color: #4ADE80;
+    border-color: rgba(46, 204, 113, 0.35);
+}
+
+body.tema-barbearia .badge_anamnese_status.pendente {
+    background: #1A1C20;
+    color: #94A3B8;
+    border-color: #383C48;
+}
+
+/* =========================================================
+   SALÕES & EQUIPE DO PROFISSIONAL
+   ========================================================= */
+
+.form_painel[hidden] {
+    display: none !important;
+}
+
+.filtros_topo_wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.filtros_topo_wrap .tabs_nichos_agenda {
+    margin-bottom: 0;
+}
+
+.icone_salao_busca {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    color: var(--cor-destaque, #0284C7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+}
+
+.badge_salao_card_link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    color: var(--cor-subtitulo, #334155);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    max-width: 100%;
+}
+
+.badge_salao_card_link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.badge_salao_card_link:hover {
+    border-color: var(--cor-destaque, #0284C7);
+    color: var(--cor-destaque, #0284C7);
+    background: var(--cor-card, #FFFFFF);
+}
+
+/* Link clicável do salão no perfil do profissional */
+.cabecalho_prof_info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.link_salao_perfil {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 6px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    color: var(--cor-card-titulo, #0F172A);
+    font-size: 0.84rem;
+    text-decoration: none;
+    align-self: flex-start;
+    transition: border-color 0.18s ease, transform 0.15s ease, background 0.18s ease;
+}
+
+.link_salao_perfil:hover {
+    border-color: var(--cor-destaque, #0284C7);
+    transform: translateY(-1px);
+}
+
+.link_salao_perfil svg {
+    color: var(--cor-destaque, #0284C7);
+    flex-shrink: 0;
+}
+
+.link_salao_papel {
+    color: var(--cor-aviso, #64748B);
+    font-weight: 500;
+}
+
+.link_salao_seta {
+    color: var(--cor-destaque, #0284C7);
+    font-weight: 700;
+    font-size: 0.78rem;
+    margin-left: 4px;
+}
+
+/* Página pública do salão */
+.salao_hero_card {
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+}
+
+.salao_hero_card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--cor-destaque, #0284C7);
+}
+
+.salao_hero_topo {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.salao_icone_capa {
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    color: var(--cor-destaque, #0284C7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.salao_hero_info {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.salao_titulo_linha {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.salao_meta_linha {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.salao_descricao_texto {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--cor-card-texto, #334155);
+    margin-top: 2px;
+}
+
+.salao_dono_destaque {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 5px 12px 5px 6px;
+    border-radius: 999px;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    font-size: 0.82rem;
+    color: var(--cor-card-texto, #334155);
+    align-self: flex-start;
+}
+
+.salao_dono_avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.salao_equipe_grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.salao_membro_card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.salao_membro_topo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.salao_membro_topo .foto_prof_agenda {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+}
+
+.salao_membro_identidade {
+    flex: 1;
+    min-width: 0;
+}
+
+.salao_membro_nome_linha {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.salao_membro_nome_linha h3 {
+    color: var(--cor-card-titulo, #0F172A);
+    font-size: 1.05rem;
+}
+
+.badge_papel_salao {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 1px solid transparent;
+}
+
+.badge_papel_salao.dono {
+    background: var(--cor-tag-bg, #F1F5F9);
+    color: var(--cor-destaque, #0284C7);
+    border-color: var(--cor-destaque, #0284C7);
+}
+
+.badge_papel_salao.funcionario {
+    background: var(--cor-bg, #F1F5F9);
+    color: var(--cor-aviso, #64748B);
+    border-color: var(--cor-borda-card, #CBD5E1);
+}
+
+.salao_membro_servicos {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--cor-borda-card, #E2E8F0);
+}
+
+.salao_servicos_titulo {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--cor-subtitulo, #334155);
+}
+
+.salao_lista_servicos_mini {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.salao_lista_servicos_mini li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.84rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--cor-bg, #F8FAFC);
+    border: 1px solid var(--cor-borda-card, #E2E8F0);
+}
+
+.salao_lista_servicos_mini .sv_nome {
+    font-weight: 600;
+    color: var(--cor-card-titulo, #0F172A);
+}
+
+.salao_lista_servicos_mini .sv_meta {
+    font-size: 0.78rem;
+    color: var(--cor-aviso, #64748B);
+    white-space: nowrap;
+}
+
+.salao_membro_rodape {
+    margin-top: auto;
+}
+
+.salao_membro_rodape .botao_agenda {
+    display: block;
+    text-align: center;
+}
+
+/* Painel Meu Salão */
+.salao_duas_colunas {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.salao_painel_resumo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.salao_codigo_box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--cor-bg, #F1F5F9);
+    border: 1px dashed var(--cor-destaque, #0284C7);
+}
+
+.salao_codigo_box code {
+    flex: 1;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cor-card-titulo, #0F172A);
+}
+
+.campo_painel input[type="email"],
+.campo_painel input[type="password"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cor-input-borda, #CBD5E1);
+    border-radius: 8px;
+    background: var(--cor-input-bg, #FFFFFF);
+    color: var(--cor-input-texto, #0F172A);
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 860px) {
+    .salao_equipe_grid,
+    .salao_duas_colunas {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .salao_hero_card {
+        padding: 18px 14px;
+    }
+    .salao_hero_topo {
+        flex-direction: column;
+    }
+    .link_salao_perfil {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+/* Tema Barbearia overrides para Salões */
+body.tema-barbearia .salao_lista_servicos_mini li,
+body.tema-barbearia .link_salao_perfil,
+body.tema-barbearia .salao_dono_destaque,
+body.tema-barbearia .salao_codigo_box {
+    background: #1A1C20;
+    border-color: #383C48;
+}
+
+body.tema-barbearia .salao_icone_capa,
+body.tema-barbearia .icone_salao_busca {
+    background: #1A1C20;
+    border-color: #383C48;
+}
+
+body.tema-barbearia .badge_papel_salao.funcionario {
+    background: #1A1C20;
+    border-color: #383C48;
+}

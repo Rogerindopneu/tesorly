@@ -24,11 +24,30 @@ CREATE TABLE IF NOT EXISTS `mydb`.`usuarios` (
 ) ENGINE = InnoDB;
 
 -- -----------------------------------------------------
--- empresario (o salão / profissional)
+-- saloes (espaços / estabelecimentos que reúnem 1 dono e 0+ funcionários)
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `mydb`.`saloes` (
+  `idsalao` INT NOT NULL AUTO_INCREMENT,
+  `salao_nome` VARCHAR(255) NOT NULL,
+  `salao_nicho` VARCHAR(50) NOT NULL DEFAULT 'cabeleireiro',
+  `salao_cidade` VARCHAR(255) NOT NULL,
+  `salao_descricao` VARCHAR(500) NULL,
+  `salao_codigo` VARCHAR(20) NOT NULL,
+  `dono_idempresario` INT NULL,
+  `salao_criado_em` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`idsalao`),
+  UNIQUE INDEX `uk_saloes_codigo` (`salao_codigo` ASC) VISIBLE,
+  INDEX `idx_saloes_dono` (`dono_idempresario` ASC) VISIBLE
+) ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- empresario (profissional: proprietário de salão ou funcionário vinculado)
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mydb`.`empresario` (
   `idempresario` INT NOT NULL AUTO_INCREMENT,
   `usuarios_idusuarios` INT NOT NULL,
+  `salao_idsalao` INT NULL,
+  `empre_papel` ENUM('dono','funcionario') NOT NULL DEFAULT 'dono',
   `empre_tipo` VARCHAR(255) NOT NULL,
   `empre_nicho` VARCHAR(50) NOT NULL DEFAULT 'cabeleireiro',
   `empre_dias_trab` VARCHAR(255) NOT NULL DEFAULT 'A definir',
@@ -38,11 +57,17 @@ CREATE TABLE IF NOT EXISTS `mydb`.`empresario` (
   UNIQUE INDEX `usuarios_idusuarios_UNIQUE` (`usuarios_idusuarios` ASC) VISIBLE,
 
   INDEX `fk_empresario_usuarios_idx` (`usuarios_idusuarios` ASC) VISIBLE,
+  INDEX `fk_empresario_salao_idx` (`salao_idsalao` ASC) VISIBLE,
 
   CONSTRAINT `fk_empresario_usuarios`
     FOREIGN KEY (`usuarios_idusuarios`)
     REFERENCES `mydb`.`usuarios` (`idusuarios`)
     ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_empresario_salao`
+    FOREIGN KEY (`salao_idsalao`)
+    REFERENCES `mydb`.`saloes` (`idsalao`)
+    ON DELETE SET NULL
     ON UPDATE CASCADE
 
 ) ENGINE = InnoDB;

@@ -198,9 +198,9 @@ body.tema-maquiagem {
     --cor-input-borda: #CBD5E1;
     --cor-input-texto: #2B1117;
     --cor-borda-card: #E2E8F0;
-    --cor-badge-bg: rgba(255, 255, 255, 0.15);
-    --cor-badge-borda: rgba(255, 255, 255, 0.3);
-    --cor-badge-texto: #FFFFFF;
+    --cor-badge-bg: #FAF0F2;
+    --cor-badge-borda: #EED2D7;
+    --cor-badge-texto: #5C1D2E;
     --sombra-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -241,9 +241,9 @@ body.tema-naildesigner {
     --cor-input-borda: #CBD5E1;
     --cor-input-texto: #1F0B2B;
     --cor-borda-card: #E2E8F0;
-    --cor-badge-bg: rgba(255, 255, 255, 0.15);
-    --cor-badge-borda: rgba(255, 255, 255, 0.3);
-    --cor-badge-texto: #FFFFFF;
+    --cor-badge-bg: #FAF2FA;
+    --cor-badge-borda: #E7D2EA;
+    --cor-badge-texto: #3E1854;
     --sombra-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
@@ -273,6 +273,8 @@ body {
 }
 
 .topo_pagprod .logo_pagprod {
+    display: inline-flex;
+    align-items: center;
     font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 1.65rem;
     font-weight: 800;
@@ -280,6 +282,18 @@ body {
     color: var(--cor-logo, #0F172A);
     text-decoration: none;
     text-shadow: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.topo_pagprod .logo_pagprod:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.topo_pagprod .logo_pagprod_img {
+    height: 31px;
+    width: auto;
+    display: block;
 }
 
 .badge_nicho_topo {

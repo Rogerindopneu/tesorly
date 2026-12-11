@@ -25,6 +25,9 @@ if (isset($_POST['enviar'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar - NEXORA</title>
+    <link rel="icon" href="nexora-logo/nexora-logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="nexora-logo/nexora-logo/svg/icone-cor-fundo-claro.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="nexora-logo/nexora-logo/png/app-icone/app-icone-azul-180px.png">
     <link rel="stylesheet" href="css/style.css">
     <style>
         .login_body {
@@ -56,22 +59,27 @@ if (isset($_POST['enviar'])) {
         }
 
         .login_brand_logo {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: #0F172A;
-            letter-spacing: -0.02em;
             text-decoration: none;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
         }
 
-        .login_brand_logo span {
-            color: #0284C7;
+        .login_brand_logo:hover {
+            transform: translateY(-1px);
+        }
+
+        .login_brand_logo_img {
+            height: 36px;
+            width: auto;
+            display: block;
         }
 
         .login_subtitle {
             font-size: 0.9rem;
             color: #475569;
-            margin-top: 4px;
+            margin-top: 10px;
         }
 
         .login_alerta_erro {
@@ -217,7 +225,9 @@ if (isset($_POST['enviar'])) {
 
     <div class="login_card_box">
         <div class="login_brand_header">
-            <a href="index.php" class="login_brand_logo">NEXORA<span>.</span></a>
+            <a href="index.php" class="login_brand_logo" aria-label="NEXORA">
+                <img src="nexora-logo/nexora-logo/svg/horizontal-cor-fundo-claro.svg" alt="NEXORA" class="login_brand_logo_img">
+            </a>
             <p class="login_subtitle">Acesse sua conta para continuar</p>
         </div>
 

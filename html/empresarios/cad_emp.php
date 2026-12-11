@@ -16,35 +16,43 @@ $usuario = pesquisaruserid($conexao, $usuarios_idusuario);
 $nomeUsuario = $usuario['user_nome'] ?? '';
 $nichosDisponiveis = agendaListarNichos();
 $nichoEscolhido = 'cabeleireiro';
+$modoSalao = ($_POST['modo_salao'] ?? 'criar') === 'entrar' ? 'entrar' : 'criar';
+$salaoNomePost = trim((string)($_POST['salao_nome'] ?? ''));
+$cidadePost = trim((string)($_POST['empre_cidade'] ?? ''));
+$especialidadePost = trim((string)($_POST['empre_especialidade'] ?? ''));
+$codigoSalaoPost = trim((string)($_POST['codigo_salao'] ?? ''));
+$funcEspecialidadePost = trim((string)($_POST['func_especialidade'] ?? ''));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nichoEscolhido = agendaNormalizarNicho($_POST['empre_nicho'] ?? 'cabeleireiro');
-    $tipo = trim($_POST['empre_tipo'] ?? '');
-    if ($tipo === '') {
-        $tipo = $nichosDisponiveis[$nichoEscolhido]['nome'] ?? 'Cabeleireiro';
-    }
-    $cidade = trim($_POST['empre_cidade'] ?? '');
-
-    if ($cidade === '') {
-        $mensagem = "Por favor, preencha todos os campos obrigatórios.";
+    if ($modoSalao === 'entrar') {
+        $res = salaoEntrarComoFuncionarioPorCodigo($conexao, $usuarios_idusuario, $codigoSalaoPost, $funcEspecialidadePost);
     } else {
-        $resultado = salvarempresario($conexao, $usuarios_idusuario, $tipo, $cidade, 'A definir', $nichoEscolhido);
-
-        if ($resultado) {
-            if ($usuario) {
-                $_SESSION['usuario'] = $usuario['user_nome'];
-                $_SESSION['id'] = $usuario['idusuarios'];
-                unset($_SESSION['id_usuario']);
-                echo "<script>alert('Cadastro de profissional realizado com sucesso!'); window.location.href='../app/index.php?pagina=meus_servicos';</script>";
-                exit;
-            } else {
-                unset($_SESSION['id_usuario']);
-                echo "<script>alert('Cadastro de profissional realizado com sucesso! Faça login para continuar.'); window.location.href='../login.php';</script>";
-                exit;
-            }
-        } else {
-            $mensagem = "Erro ao cadastrar profissional. Tente novamente.";
+        $nichoEscolhido = agendaNormalizarNicho($_POST['empre_nicho'] ?? 'cabeleireiro');
+        if ($nichoEscolhido === 'neutro') {
+            $nichoEscolhido = 'cabeleireiro';
         }
+        $tipo = $especialidadePost !== ''
+            ? $especialidadePost
+            : (trim((string)($_POST['empre_tipo'] ?? '')) ?: ($nichosDisponiveis[$nichoEscolhido]['nome'] ?? 'Cabeleireiro'));
+
+        $res = salaoCriarComDono($conexao, $usuarios_idusuario, $salaoNomePost, $nichoEscolhido, $cidadePost, $tipo);
+    }
+
+    if (!empty($res['sucesso'])) {
+        if ($usuario) {
+            $_SESSION['usuario'] = $usuario['user_nome'];
+            $_SESSION['id'] = $usuario['idusuarios'];
+            unset($_SESSION['id_usuario']);
+            $msgOk = addslashes($res['mensagem'] ?? 'Cadastro de profissional realizado com sucesso!');
+            echo "<script>alert('{$msgOk}'); window.location.href='../app/index.php?pagina=meus_servicos';</script>";
+            exit;
+        } else {
+            unset($_SESSION['id_usuario']);
+            echo "<script>alert('Cadastro de profissional realizado com sucesso! Faça login para continuar.'); window.location.href='../login.php';</script>";
+            exit;
+        }
+    } else {
+        $mensagem = $res['mensagem'] ?? "Erro ao cadastrar profissional. Tente novamente.";
     }
 }
 ?>
@@ -54,6 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../nexora-logo/nexora-logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="../nexora-logo/nexora-logo/svg/icone-cor-fundo-claro.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="../nexora-logo/nexora-logo/png/app-icone/app-icone-azul-180px.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -99,7 +110,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .empresario-topo {
-            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .empresario-logo-topo {
+            height: 27px;
+            width: auto;
+            display: block;
         }
 
         .empresario-voltar {
@@ -334,6 +355,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-bottom: 16px;
         }
 
+        .modo-salao-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 4px;
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modo-salao-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 10px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .modo-salao-btn.ativo {
+            background: #FFFFFF;
+            color: #0F172A;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .campo-ajuda {
+            font-size: 0.76rem;
+            color: #64748B;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .bloco-modo[hidden] {
+            display: none !important;
+        }
+
         /* ---------- lado direito (foto) ---------- */
         .empresario-direita {
             overflow: hidden;
@@ -345,11 +407,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             height: 100%;
             object-fit: cover;
             opacity: 0.75;
-        }
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.95;
         }
 
         /* ---------- responsivo ---------- */
@@ -378,6 +435,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="empresario-card">
                 <div class="empresario-topo">
                     <a href="../index.php" class="empresario-voltar" aria-label="Voltar">← Voltar</a>
+                    <a href="../index.php" aria-label="NEXORA">
+                        <img src="../nexora-logo/nexora-logo/svg/horizontal-cor-fundo-claro.svg" alt="NEXORA" class="empresario-logo-topo">
+                    </a>
                 </div>
 
                 <h1 class="empresario-titulo">Cadastro profissional</h1>
@@ -387,7 +447,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <p class="mensagem"><?= htmlspecialchars($mensagem) ?></p>
                 <?php endif; ?>
 
-                <form action="" method="post" class="empresario-form">
+                <form action="" method="post" class="empresario-form" id="form-cad-emp">
+                    <input type="hidden" name="modo_salao" id="modo_salao" value="<?= htmlspecialchars($modoSalao) ?>">
 
                     <?php if (!empty($nomeUsuario)): ?>
                         <div class="form-content">
@@ -396,38 +457,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                     <?php endif; ?>
 
-                    <div class="form-content">
-                        <div class="nichos-label-wrap">
-                            <label>Segmento de atuação *</label>
-                            <p class="nichos-ajuda">Selecione a categoria principal do seu atendimento.</p>
-                        </div>
-
-                        <div class="nichos-grid">
-                            <?php foreach ($nichosDisponiveis as $slug => $info): ?>
-                                <?php $ativo = ($slug === $nichoEscolhido); ?>
-                                <label class="nicho-card <?= $ativo ? 'selecionado' : '' ?>" data-nicho="<?= $slug ?>">
-                                    <input type="radio" name="empre_nicho" value="<?= $slug ?>" <?= $ativo ? 'checked' : '' ?> required>
-                                    <div class="nicho-card-topo">
-                                        <span class="nicho-titulo"><?= htmlspecialchars($info['nome']) ?></span>
-                                        <span class="nicho-radio-indicator">
-                                            <span class="nicho-radio-dot"></span>
-                                        </span>
-                                    </div>
-                                    <span class="nicho-desc"><?= htmlspecialchars($info['descricao']) ?></span>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-
-                        <input type="hidden" id="empre_tipo" name="empre_tipo" value="<?= htmlspecialchars($nichosDisponiveis[$nichoEscolhido]['nome'] ?? 'Cabeleireiro') ?>">
+                    <div class="modo-salao-tabs" role="tablist" aria-label="Tipo de vínculo ao salão">
+                        <button type="button" class="modo-salao-btn <?= $modoSalao === 'criar' ? 'ativo' : '' ?>" data-modo="criar">
+                            Cadastrar meu salão
+                        </button>
+                        <button type="button" class="modo-salao-btn <?= $modoSalao === 'entrar' ? 'ativo' : '' ?>" data-modo="entrar">
+                            Entrar em um salão
+                        </button>
                     </div>
 
-                    <div class="form-content">
-                        <label for="empre_cidade">Cidade de atendimento *</label>
-                        <input type="text" id="empre_cidade" name="empre_cidade" placeholder="Ex.: São Paulo" required>
+                    <div id="bloco_criar_salao" class="bloco-modo" <?= $modoSalao === 'entrar' ? 'hidden' : '' ?>>
+                        <div class="form-content">
+                            <label for="salao_nome">Nome do salão ou espaço *</label>
+                            <input type="text" id="salao_nome" name="salao_nome" maxlength="120" placeholder="Ex.: Studio Bella, Barbearia Dom Pedro" value="<?= htmlspecialchars($salaoNomePost) ?>">
+                            <span class="campo-ajuda">Se você atende sozinho(a), informe o nome do seu salão/espaço normalmente. Se tiver equipe, você será o proprietário(a) e poderá adicionar funcionários depois.</span>
+                        </div>
+
+                        <div class="form-content">
+                            <div class="nichos-label-wrap">
+                                <label>Segmento de atuação *</label>
+                                <p class="nichos-ajuda">Selecione a categoria principal do seu salão.</p>
+                            </div>
+
+                            <div class="nichos-grid">
+                                <?php foreach ($nichosDisponiveis as $slug => $info): ?>
+                                    <?php $ativo = ($slug === $nichoEscolhido); ?>
+                                    <label class="nicho-card <?= $ativo ? 'selecionado' : '' ?>" data-nicho="<?= $slug ?>">
+                                        <input type="radio" name="empre_nicho" value="<?= $slug ?>" <?= $ativo ? 'checked' : '' ?>>
+                                        <div class="nicho-card-topo">
+                                            <span class="nicho-titulo"><?= htmlspecialchars($info['nome']) ?></span>
+                                            <span class="nicho-radio-indicator">
+                                                <span class="nicho-radio-dot"></span>
+                                            </span>
+                                        </div>
+                                        <span class="nicho-desc"><?= htmlspecialchars($info['descricao']) ?></span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <input type="hidden" id="empre_tipo" name="empre_tipo" value="<?= htmlspecialchars($nichosDisponiveis[$nichoEscolhido]['nome'] ?? 'Cabeleireiro') ?>">
+                        </div>
+
+                        <div class="form-content">
+                            <label for="empre_especialidade">Sua especialidade / título <span style="color:#64748B; font-weight:400;">(opcional)</span></label>
+                            <input type="text" id="empre_especialidade" name="empre_especialidade" maxlength="120" placeholder="Ex.: Cabeleireira & Visagista, Barbeiro Sênior" value="<?= htmlspecialchars($especialidadePost) ?>">
+                        </div>
+
+                        <div class="form-content">
+                            <label for="empre_cidade">Cidade de atendimento *</label>
+                            <input type="text" id="empre_cidade" name="empre_cidade" maxlength="120" placeholder="Ex.: São Paulo" value="<?= htmlspecialchars($cidadePost) ?>">
+                        </div>
+                    </div>
+
+                    <div id="bloco_entrar_salao" class="bloco-modo" <?= $modoSalao === 'entrar' ? '' : 'hidden' ?>>
+                        <div class="form-content">
+                            <label for="codigo_salao">Código de convite do salão *</label>
+                            <input type="text" id="codigo_salao" name="codigo_salao" maxlength="20" placeholder="Ex.: NX-A1B2C3" style="text-transform: uppercase;" value="<?= htmlspecialchars($codigoSalaoPost) ?>">
+                            <span class="campo-ajuda">Peça o código ao proprietário do salão onde você trabalha. Dentro do salão você poderá moldar seus próprios serviços e horários.</span>
+                        </div>
+
+                        <div class="form-content">
+                            <label for="func_especialidade">Sua especialidade no salão <span style="color:#64748B; font-weight:400;">(opcional)</span></label>
+                            <input type="text" id="func_especialidade" name="func_especialidade" maxlength="120" placeholder="Ex.: Manicure, Colorista, Barbeiro" value="<?= htmlspecialchars($funcEspecialidadePost) ?>">
+                        </div>
                     </div>
 
                     <div class="aviso_horarios_info">
-                        Os horários e turnos de atendimento serão definidos na gestão da sua agenda após o cadastro.
+                        Os horários, turnos de atendimento e seus serviços serão configurados no seu painel logo após o cadastro.
                     </div>
 
                     <input type="submit" value="Concluir cadastro" id="cadastro" class="empresario-submit">
@@ -467,6 +563,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 });
             });
+
+            const modoInput = document.getElementById('modo_salao');
+            const btnsModo = document.querySelectorAll('.modo-salao-btn');
+            const blocoCriar = document.getElementById('bloco_criar_salao');
+            const blocoEntrar = document.getElementById('bloco_entrar_salao');
+            const inpSalaoNome = document.getElementById('salao_nome');
+            const inpCidade = document.getElementById('empre_cidade');
+            const inpCodigo = document.getElementById('codigo_salao');
+
+            function aplicarModo(modo) {
+                if (modoInput) { modoInput.value = modo; }
+                btnsModo.forEach(b => b.classList.toggle('ativo', b.dataset.modo === modo));
+                if (modo === 'entrar') {
+                    if (blocoCriar) blocoCriar.hidden = true;
+                    if (blocoEntrar) blocoEntrar.hidden = false;
+                    if (inpSalaoNome) inpSalaoNome.required = false;
+                    if (inpCidade) inpCidade.required = false;
+                    if (inpCodigo) inpCodigo.required = true;
+                } else {
+                    if (blocoCriar) blocoCriar.hidden = false;
+                    if (blocoEntrar) blocoEntrar.hidden = true;
+                    if (inpSalaoNome) inpSalaoNome.required = true;
+                    if (inpCidade) inpCidade.required = true;
+                    if (inpCodigo) inpCodigo.required = false;
+                }
+            }
+
+            btnsModo.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    aplicarModo(this.dataset.modo || 'criar');
+                });
+            });
+
+            aplicarModo(modoInput ? modoInput.value : 'criar');
         });
     </script>
 </body>

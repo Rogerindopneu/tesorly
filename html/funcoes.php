@@ -372,7 +372,16 @@ function agendaInfoNicho($nichoOuTipo) {
 }
 
 function agendaDeterminarTemaAtivo($conexao, $pagina = '', $idParam = 0, $ehEmpresario = false, $meuIdEmpresario = null) {
-    // 1. Ao acessar o perfil de um empresário específico, aplica a cor tema do empreendimento dele
+    // 1. Ao acessar a página pública de um salão específico, aplica a cor tema do nicho do salão
+    if ($pagina === 'salao' && $idParam > 0) {
+        $salao = salaoBuscar($conexao, $idParam);
+        if ($salao) {
+            $nicho = agendaNormalizarNicho($salao['salao_nicho'] ?? '');
+            return ($nicho !== 'neutro') ? $nicho : 'cabeleireiro';
+        }
+    }
+
+    // 2. Ao acessar o perfil de um empresário específico, aplica a cor tema do empreendimento dele
     if ($pagina === 'profissional' && $idParam > 0) {
         $prof = agendaBuscarProfissional($conexao, $idParam);
         if ($prof) {
@@ -381,8 +390,8 @@ function agendaDeterminarTemaAtivo($conexao, $pagina = '', $idParam = 0, $ehEmpr
         }
     }
 
-    // 2. Se o usuário logado for empresário administrando as páginas exclusivas do seu próprio espaço/negócio
-    if ($ehEmpresario && $meuIdEmpresario > 0 && in_array($pagina, ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente'], true)) {
+    // 3. Se o usuário logado for empresário administrando as páginas exclusivas do seu próprio espaço/negócio
+    if ($ehEmpresario && $meuIdEmpresario > 0 && in_array($pagina, ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente', 'meu_salao'], true)) {
         $prof = agendaBuscarProfissional($conexao, $meuIdEmpresario);
         if ($prof) {
             $nicho = agendaObterNicho($prof);
@@ -390,7 +399,7 @@ function agendaDeterminarTemaAtivo($conexao, $pagina = '', $idParam = 0, $ehEmpr
         }
     }
 
-    // 3. Em todas as páginas gerais de menu e navegação do usuário (agenda, profissionais, perfil, avalie, editar_perfil):
+    // 4. Em todas as páginas gerais de menu e navegação do usuário (agenda, profissionais, perfil, avalie, editar_perfil):
     // Cores neutras (branco, cinza metálico, chumbo)
     return 'neutro';
 }
@@ -626,22 +635,48 @@ function agendaCodigoDia($data) {
 
 // ---------- profissionais e serviços ----------
 
-// $cidade vazio = todos. $nicho vazio = todos os ramos.
-function agendaListarProfissionais($conexao, $cidade = '', $nicho = '') {
+// $cidade vazio = todos. $nicho vazio = todos os ramos. $busca filtra por nome do profissional, salão ou especialidade.
+function agendaListarProfissionais($conexao, $cidade = '', $nicho = '', $busca = '') {
+    salaoGarantirEstrutura($conexao);
     $cidade = trim((string)$cidade);
     $nicho = trim((string)$nicho);
-    $sql = "SELECT e.*, u.user_nome, u.user_fotos
+    $busca = trim((string)$busca);
+
+    $sql = "SELECT e.*, u.user_nome, u.user_fotos,
+                   sl.idsalao, sl.salao_nome, sl.salao_nicho, sl.salao_cidade, sl.dono_idempresario
             FROM empresario e
-            JOIN usuarios u ON u.idusuarios = e.usuarios_idusuarios";
+            JOIN usuarios u ON u.idusuarios = e.usuarios_idusuarios
+            LEFT JOIN saloes sl ON sl.idsalao = e.salao_idsalao";
+
+    $condicoes = [];
+    $tipos = '';
+    $valores = [];
+
     if ($cidade !== '') {
-        $sql .= " WHERE e.empre_cidade LIKE ?";
+        $padraoCidade = '%' . addcslashes($cidade, '%_\\') . '%';
+        $condicoes[] = "(e.empre_cidade LIKE ? OR sl.salao_cidade LIKE ?)";
+        $tipos .= 'ss';
+        $valores[] = $padraoCidade;
+        $valores[] = $padraoCidade;
+    }
+
+    if ($busca !== '') {
+        $padraoBusca = '%' . addcslashes($busca, '%_\\') . '%';
+        $condicoes[] = "(u.user_nome LIKE ? OR sl.salao_nome LIKE ? OR e.empre_tipo LIKE ?)";
+        $tipos .= 'sss';
+        $valores[] = $padraoBusca;
+        $valores[] = $padraoBusca;
+        $valores[] = $padraoBusca;
+    }
+
+    if ($condicoes) {
+        $sql .= " WHERE " . implode(' AND ', $condicoes);
     }
     $sql .= " ORDER BY u.user_nome";
 
     $comando = mysqli_prepare($conexao, $sql);
-    if ($cidade !== '') {
-        $padrao = '%' . addcslashes($cidade, '%_\\') . '%';
-        mysqli_stmt_bind_param($comando, 's', $padrao);
+    if ($tipos !== '') {
+        mysqli_stmt_bind_param($comando, $tipos, ...$valores);
     }
     mysqli_stmt_execute($comando);
     $resultado = mysqli_stmt_get_result($comando);
@@ -659,23 +694,34 @@ function agendaListarProfissionais($conexao, $cidade = '', $nicho = '') {
     return $lista;
 }
 
-// Cidades que têm profissional (para as sugestões do filtro)
+// Cidades que têm profissional ou salão (para as sugestões do filtro)
 function agendaListarCidades($conexao) {
-    $comando = mysqli_prepare($conexao, "SELECT DISTINCT empre_cidade FROM empresario WHERE empre_cidade <> '' ORDER BY empre_cidade");
+    salaoGarantirEstrutura($conexao);
+    $sql = "SELECT DISTINCT cidade FROM (
+                SELECT empre_cidade AS cidade FROM empresario WHERE empre_cidade <> ''
+                UNION
+                SELECT salao_cidade AS cidade FROM saloes WHERE salao_cidade <> ''
+            ) AS todas_cidades
+            ORDER BY cidade";
+    $comando = mysqli_prepare($conexao, $sql);
     mysqli_stmt_execute($comando);
     $resultado = mysqli_stmt_get_result($comando);
     $cidades = [];
     while ($linha = mysqli_fetch_assoc($resultado)) {
-        $cidades[] = $linha['empre_cidade'];
+        $cidades[] = $linha['cidade'];
     }
     mysqli_stmt_close($comando);
     return $cidades;
 }
 
 function agendaBuscarProfissional($conexao, $idempresario) {
-    $sql = "SELECT e.*, u.user_nome, u.user_fotos
+    salaoGarantirEstrutura($conexao);
+    $sql = "SELECT e.*, u.user_nome, u.user_fotos,
+                   sl.idsalao, sl.salao_nome, sl.salao_nicho, sl.salao_cidade, sl.salao_descricao,
+                   sl.salao_codigo, sl.dono_idempresario
             FROM empresario e
             JOIN usuarios u ON u.idusuarios = e.usuarios_idusuarios
+            LEFT JOIN saloes sl ON sl.idsalao = e.salao_idsalao
             WHERE e.idempresario = ?";
     $comando = mysqli_prepare($conexao, $sql);
     mysqli_stmt_bind_param($comando, 'i', $idempresario);
@@ -933,12 +979,15 @@ function agendaAlterarStatus($conexao, $idagenda, $acao, $idusuario) {
 
 // agendamentos que o usuário fez como cliente
 function agendaListarPorUsuario($conexao, $idusuario) {
+    salaoGarantirEstrutura($conexao);
     $sql = "SELECT a.idagenda, a.agend_horario, a.agend_status,
-                   u.user_nome AS profissional, e.empre_tipo, e.empre_cidade,
+                   e.idempresario, u.user_nome AS profissional, e.empre_tipo, e.empre_cidade,
+                   sl.idsalao, sl.salao_nome,
                    s.serv_nome, s.serv_valor, s.serv_tempo
             FROM agenda a
             JOIN empresario e ON e.idempresario = a.agend_idempresario
             JOIN usuarios u ON u.idusuarios = e.usuarios_idusuarios
+            LEFT JOIN saloes sl ON sl.idsalao = e.salao_idsalao
             JOIN servicos s ON s.idservicos = a.agend_idservicos
             WHERE a.agend_idusuarios = ?
             ORDER BY a.agend_horario DESC
@@ -1551,6 +1600,598 @@ function anamneseMapaPorEmpresario($conexao, $idempresario) {
     }
     mysqli_stmt_close($comando);
     return $mapa;
+}
+
+
+//--------------------SALÕES E EQUIPE-----------------------//
+
+function salaoGarantirEstrutura($conexao) {
+    static $garantida = false;
+    if ($garantida) {
+        return true;
+    }
+    try {
+        @mysqli_set_charset($conexao, 'utf8mb4');
+
+        $sqlTabela = "CREATE TABLE IF NOT EXISTS saloes (
+            idsalao INT NOT NULL AUTO_INCREMENT,
+            salao_nome VARCHAR(255) NOT NULL,
+            salao_nicho VARCHAR(50) NOT NULL DEFAULT 'cabeleireiro',
+            salao_cidade VARCHAR(255) NOT NULL,
+            salao_descricao VARCHAR(500) NULL,
+            salao_codigo VARCHAR(20) NOT NULL,
+            dono_idempresario INT NULL,
+            salao_criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (idsalao),
+            UNIQUE INDEX uk_saloes_codigo (salao_codigo),
+            INDEX idx_saloes_dono (dono_idempresario)
+        ) ENGINE=InnoDB";
+        @mysqli_query($conexao, $sqlTabela);
+
+        $colSalao = @mysqli_query($conexao, "SHOW COLUMNS FROM empresario LIKE 'salao_idsalao'");
+        if (!$colSalao || mysqli_num_rows($colSalao) === 0) {
+            @mysqli_query($conexao, "ALTER TABLE empresario ADD COLUMN salao_idsalao INT NULL AFTER usuarios_idusuarios");
+            @mysqli_query($conexao, "ALTER TABLE empresario ADD INDEX fk_empresario_salao_idx (salao_idsalao)");
+        }
+
+        $colPapel = @mysqli_query($conexao, "SHOW COLUMNS FROM empresario LIKE 'empre_papel'");
+        if (!$colPapel || mysqli_num_rows($colPapel) === 0) {
+            @mysqli_query($conexao, "ALTER TABLE empresario ADD COLUMN empre_papel ENUM('dono','funcionario') NOT NULL DEFAULT 'dono' AFTER salao_idsalao");
+        }
+
+        $garantida = true;
+        return true;
+    } catch (Throwable $e) {
+        error_log('[NEXORA] salaoGarantirEstrutura: ' . $e->getMessage());
+    }
+    return false;
+}
+
+function salaoGerarCodigoUnico($conexao) {
+    for ($i = 0; $i < 10; $i++) {
+        $codigo = 'NX-' . strtoupper(bin2hex(random_bytes(3)));
+        $cmd = mysqli_prepare($conexao, "SELECT idsalao FROM saloes WHERE salao_codigo = ? LIMIT 1");
+        if ($cmd) {
+            mysqli_stmt_bind_param($cmd, 's', $codigo);
+            mysqli_stmt_execute($cmd);
+            $res = mysqli_stmt_get_result($cmd);
+            $existe = $res && mysqli_num_rows($res) > 0;
+            mysqli_stmt_close($cmd);
+            if (!$existe) {
+                return $codigo;
+            }
+        }
+    }
+    return 'NX-' . strtoupper(substr(uniqid(), -6));
+}
+
+function salaoBuscar($conexao, $idsalao) {
+    $idsalao = (int)$idsalao;
+    if ($idsalao <= 0 || !salaoGarantirEstrutura($conexao)) {
+        return null;
+    }
+
+    $sql = "SELECT sl.*,
+                   du.idusuarios AS dono_usuario_id,
+                   du.user_nome AS dono_nome,
+                   du.user_fotos AS dono_foto,
+                   de.empre_tipo AS dono_especialidade,
+                   (SELECT COUNT(*) FROM empresario em WHERE em.salao_idsalao = sl.idsalao) AS total_profissionais
+            FROM saloes sl
+            LEFT JOIN empresario de ON de.idempresario = sl.dono_idempresario
+            LEFT JOIN usuarios du ON du.idusuarios = de.usuarios_idusuarios
+            WHERE sl.idsalao = ?
+            LIMIT 1";
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return null;
+    }
+    mysqli_stmt_bind_param($cmd, 'i', $idsalao);
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $salao = $res ? mysqli_fetch_assoc($res) : null;
+    mysqli_stmt_close($cmd);
+    return $salao ?: null;
+}
+
+function salaoBuscarPorCodigo($conexao, $codigo) {
+    if (!salaoGarantirEstrutura($conexao)) {
+        return null;
+    }
+    $codigo = strtoupper(trim((string)$codigo));
+    if ($codigo === '') {
+        return null;
+    }
+
+    $cmd = mysqli_prepare($conexao, "SELECT * FROM saloes WHERE UPPER(salao_codigo) = ? LIMIT 1");
+    if (!$cmd) {
+        return null;
+    }
+    mysqli_stmt_bind_param($cmd, 's', $codigo);
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $salao = $res ? mysqli_fetch_assoc($res) : null;
+    mysqli_stmt_close($cmd);
+    return $salao ?: null;
+}
+
+function salaoListar($conexao, $cidade = '', $nicho = '', $busca = '') {
+    if (!salaoGarantirEstrutura($conexao)) {
+        return [];
+    }
+    $cidade = trim((string)$cidade);
+    $nicho = trim((string)$nicho);
+    $busca = trim((string)$busca);
+
+    $sql = "SELECT sl.*,
+                   du.user_nome AS dono_nome,
+                   du.user_fotos AS dono_foto,
+                   (SELECT COUNT(*) FROM empresario em WHERE em.salao_idsalao = sl.idsalao) AS total_profissionais
+            FROM saloes sl
+            LEFT JOIN empresario de ON de.idempresario = sl.dono_idempresario
+            LEFT JOIN usuarios du ON du.idusuarios = de.usuarios_idusuarios";
+
+    $condicoes = [];
+    $tipos = '';
+    $valores = [];
+
+    if ($cidade !== '') {
+        $padraoCidade = '%' . addcslashes($cidade, '%_\\') . '%';
+        $condicoes[] = "sl.salao_cidade LIKE ?";
+        $tipos .= 's';
+        $valores[] = $padraoCidade;
+    }
+
+    if ($busca !== '') {
+        $padraoBusca = '%' . addcslashes($busca, '%_\\') . '%';
+        $condicoes[] = "(sl.salao_nome LIKE ? OR du.user_nome LIKE ? OR EXISTS (
+                            SELECT 1 FROM empresario em2
+                            JOIN usuarios u2 ON u2.idusuarios = em2.usuarios_idusuarios
+                            WHERE em2.salao_idsalao = sl.idsalao AND u2.user_nome LIKE ?
+                        ))";
+        $tipos .= 'sss';
+        $valores[] = $padraoBusca;
+        $valores[] = $padraoBusca;
+        $valores[] = $padraoBusca;
+    }
+
+    if ($condicoes) {
+        $sql .= " WHERE " . implode(' AND ', $condicoes);
+    }
+    $sql .= " ORDER BY sl.salao_nome ASC";
+
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return [];
+    }
+    if ($tipos !== '') {
+        mysqli_stmt_bind_param($cmd, $tipos, ...$valores);
+    }
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $lista = [];
+    while ($linha = mysqli_fetch_assoc($res)) {
+        if ($nicho !== '') {
+            $nichoEsperado = agendaNormalizarNicho($nicho);
+            if (agendaNormalizarNicho($linha['salao_nicho'] ?? '') !== $nichoEsperado) {
+                continue;
+            }
+        }
+        $lista[] = $linha;
+    }
+    mysqli_stmt_close($cmd);
+    return $lista;
+}
+
+function salaoListarMembros($conexao, $idsalao, $incluirServicos = false) {
+    $idsalao = (int)$idsalao;
+    if ($idsalao <= 0 || !salaoGarantirEstrutura($conexao)) {
+        return [];
+    }
+
+    $sql = "SELECT e.*, u.user_nome, u.user_email, u.user_telefone, u.user_fotos,
+                   (SELECT COUNT(*) FROM servicos sv WHERE sv.empresario_idempresario = e.idempresario) AS total_servicos
+            FROM empresario e
+            JOIN usuarios u ON u.idusuarios = e.usuarios_idusuarios
+            WHERE e.salao_idsalao = ?
+            ORDER BY FIELD(e.empre_papel, 'dono', 'funcionario'), u.user_nome ASC";
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return [];
+    }
+    mysqli_stmt_bind_param($cmd, 'i', $idsalao);
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $membros = [];
+    while ($linha = mysqli_fetch_assoc($res)) {
+        if ($incluirServicos) {
+            $linha['servicos'] = agendaServicosDoProfissional($conexao, (int)$linha['idempresario']);
+        }
+        $membros[] = $linha;
+    }
+    mysqli_stmt_close($cmd);
+    return $membros;
+}
+
+function salaoCriarComDono($conexao, $idUsuario, $salaoNome, $nicho, $cidade, $tipo = null, $descricao = '') {
+    $idUsuario = (int)$idUsuario;
+    $salaoNome = trim((string)$salaoNome);
+    $cidade = trim((string)$cidade);
+    $descricao = trim((string)$descricao);
+    $nichoNorm = agendaNormalizarNicho($nicho);
+    if ($nichoNorm === 'neutro') {
+        $nichoNorm = 'cabeleireiro';
+    }
+    $nichos = agendaListarNichos();
+    $tipoFinal = trim((string)$tipo);
+    if ($tipoFinal === '') {
+        $tipoFinal = $nichos[$nichoNorm]['nome'] ?? 'Cabeleireiro';
+    }
+
+    if ($idUsuario <= 0 || $salaoNome === '' || $cidade === '') {
+        return ['sucesso' => false, 'mensagem' => 'Preencha o nome do salão e a cidade de atendimento.'];
+    }
+
+    if (!salaoGarantirEstrutura($conexao)) {
+        return ['sucesso' => false, 'mensagem' => 'Não foi possível preparar a estrutura de salões.'];
+    }
+
+    $idEmpresarioExistente = agendaIdEmpresarioDoUsuario($conexao, $idUsuario);
+    if ($idEmpresarioExistente !== null) {
+        $profExistente = agendaBuscarProfissional($conexao, $idEmpresarioExistente);
+        if (!empty($profExistente['salao_idsalao'])) {
+            return ['sucesso' => false, 'mensagem' => 'Você já está vinculado a um salão.'];
+        }
+    }
+
+    try {
+        mysqli_begin_transaction($conexao);
+        $codigo = salaoGerarCodigoUnico($conexao);
+
+        $sqlSalao = "INSERT INTO saloes (salao_nome, salao_nicho, salao_cidade, salao_descricao, salao_codigo)
+                     VALUES (?, ?, ?, ?, ?)";
+        $cmdSalao = mysqli_prepare($conexao, $sqlSalao);
+        mysqli_stmt_bind_param($cmdSalao, 'sssss', $salaoNome, $nichoNorm, $cidade, $descricao, $codigo);
+        mysqli_stmt_execute($cmdSalao);
+        $idsalao = mysqli_stmt_insert_id($cmdSalao);
+        mysqli_stmt_close($cmdSalao);
+
+        if ($idEmpresarioExistente !== null) {
+            $sqlEmp = "UPDATE empresario
+                       SET salao_idsalao = ?, empre_papel = 'dono', empre_tipo = ?, empre_nicho = ?, empre_cidade = ?
+                       WHERE idempresario = ?";
+            $cmdEmp = mysqli_prepare($conexao, $sqlEmp);
+            mysqli_stmt_bind_param($cmdEmp, 'isssi', $idsalao, $tipoFinal, $nichoNorm, $cidade, $idEmpresarioExistente);
+            mysqli_stmt_execute($cmdEmp);
+            mysqli_stmt_close($cmdEmp);
+            $idempresario = $idEmpresarioExistente;
+        } else {
+            agendaColunaNichoExiste($conexao);
+            $diasTrab = 'A definir';
+            $sqlEmp = "INSERT INTO empresario (usuarios_idusuarios, salao_idsalao, empre_papel, empre_tipo, empre_nicho, empre_dias_trab, empre_cidade)
+                       VALUES (?, ?, 'dono', ?, ?, ?, ?)";
+            $cmdEmp = mysqli_prepare($conexao, $sqlEmp);
+            mysqli_stmt_bind_param($cmdEmp, 'iissss', $idUsuario, $idsalao, $tipoFinal, $nichoNorm, $diasTrab, $cidade);
+            mysqli_stmt_execute($cmdEmp);
+            $idempresario = mysqli_stmt_insert_id($cmdEmp);
+            mysqli_stmt_close($cmdEmp);
+        }
+
+        $cmdDono = mysqli_prepare($conexao, "UPDATE saloes SET dono_idempresario = ? WHERE idsalao = ?");
+        mysqli_stmt_bind_param($cmdDono, 'ii', $idempresario, $idsalao);
+        mysqli_stmt_execute($cmdDono);
+        mysqli_stmt_close($cmdDono);
+
+        mysqli_commit($conexao);
+        return ['sucesso' => true, 'mensagem' => 'Salão cadastrado com sucesso!', 'idsalao' => (int)$idsalao, 'idempresario' => (int)$idempresario];
+    } catch (Throwable $e) {
+        mysqli_rollback($conexao);
+        error_log('[NEXORA] salaoCriarComDono: ' . $e->getMessage());
+        return ['sucesso' => false, 'mensagem' => 'Erro ao cadastrar o salão. Tente novamente.'];
+    }
+}
+
+function salaoEntrarComoFuncionarioPorCodigo($conexao, $idUsuario, $codigoSalao, $especialidade = '') {
+    $idUsuario = (int)$idUsuario;
+    $especialidade = trim((string)$especialidade);
+
+    if ($idUsuario <= 0 || trim((string)$codigoSalao) === '') {
+        return ['sucesso' => false, 'mensagem' => 'Informe o código de convite do salão.'];
+    }
+
+    $salao = salaoBuscarPorCodigo($conexao, $codigoSalao);
+    if (!$salao) {
+        return ['sucesso' => false, 'mensagem' => 'Código do salão não encontrado. Verifique com o proprietário.'];
+    }
+
+    $idEmpExistente = agendaIdEmpresarioDoUsuario($conexao, $idUsuario);
+    if ($idEmpExistente !== null) {
+        $profExistente = agendaBuscarProfissional($conexao, $idEmpExistente);
+        if (!empty($profExistente['salao_idsalao'])) {
+            return ['sucesso' => false, 'mensagem' => 'Sua conta profissional já faz parte de um salão.'];
+        }
+    }
+
+    $nichoNorm = agendaNormalizarNicho($salao['salao_nicho'] ?? 'cabeleireiro');
+    if ($nichoNorm === 'neutro') {
+        $nichoNorm = 'cabeleireiro';
+    }
+    $nichos = agendaListarNichos();
+    $tipoFinal = $especialidade !== '' ? $especialidade : ($nichos[$nichoNorm]['nome'] ?? 'Cabeleireiro');
+    $cidade = $salao['salao_cidade'];
+    $idsalao = (int)$salao['idsalao'];
+
+    try {
+        if ($idEmpExistente !== null) {
+            $sql = "UPDATE empresario
+                    SET salao_idsalao = ?, empre_papel = 'funcionario', empre_tipo = ?, empre_nicho = ?, empre_cidade = ?
+                    WHERE idempresario = ?";
+            $cmd = mysqli_prepare($conexao, $sql);
+            mysqli_stmt_bind_param($cmd, 'isssi', $idsalao, $tipoFinal, $nichoNorm, $cidade, $idEmpExistente);
+            mysqli_stmt_execute($cmd);
+            mysqli_stmt_close($cmd);
+            $idempresario = $idEmpExistente;
+        } else {
+            agendaColunaNichoExiste($conexao);
+            $diasTrab = 'A definir';
+            $sql = "INSERT INTO empresario (usuarios_idusuarios, salao_idsalao, empre_papel, empre_tipo, empre_nicho, empre_dias_trab, empre_cidade)
+                    VALUES (?, ?, 'funcionario', ?, ?, ?, ?)";
+            $cmd = mysqli_prepare($conexao, $sql);
+            mysqli_stmt_bind_param($cmd, 'iissss', $idUsuario, $idsalao, $tipoFinal, $nichoNorm, $diasTrab, $cidade);
+            mysqli_stmt_execute($cmd);
+            $idempresario = mysqli_stmt_insert_id($cmd);
+            mysqli_stmt_close($cmd);
+        }
+
+        return [
+            'sucesso'      => true,
+            'mensagem'     => 'Você agora faz parte da equipe do salão ' . $salao['salao_nome'] . '!',
+            'idsalao'      => $idsalao,
+            'idempresario' => (int)$idempresario,
+        ];
+    } catch (Throwable $e) {
+        error_log('[NEXORA] salaoEntrarComoFuncionarioPorCodigo: ' . $e->getMessage());
+        return ['sucesso' => false, 'mensagem' => 'Não foi possível vincular sua conta ao salão agora.'];
+    }
+}
+
+function salaoUsuarioEhDono($conexao, $idsalao, $idempresario) {
+    $salao = salaoBuscar($conexao, (int)$idsalao);
+    return $salao && (int)$salao['dono_idempresario'] === (int)$idempresario;
+}
+
+function salaoAtualizarDados($conexao, $idsalao, $donoIdEmpresario, $nome, $nicho, $cidade, $descricao) {
+    $idsalao = (int)$idsalao;
+    $donoIdEmpresario = (int)$donoIdEmpresario;
+    $nome = trim((string)$nome);
+    $cidade = trim((string)$cidade);
+    $descricao = trim((string)$descricao);
+    $nichoNorm = agendaNormalizarNicho($nicho);
+    if ($nichoNorm === 'neutro') {
+        $nichoNorm = 'cabeleireiro';
+    }
+
+    if (!salaoUsuarioEhDono($conexao, $idsalao, $donoIdEmpresario)) {
+        return ['sucesso' => false, 'mensagem' => 'Apenas o proprietário pode editar os dados do salão.'];
+    }
+    if (mb_strlen($nome, 'UTF-8') < 2 || mb_strlen($nome, 'UTF-8') > 120) {
+        return ['sucesso' => false, 'mensagem' => 'Informe um nome válido para o salão (2 a 120 caracteres).'];
+    }
+    if ($cidade === '' || mb_strlen($cidade, 'UTF-8') > 120) {
+        return ['sucesso' => false, 'mensagem' => 'Informe a cidade de atendimento do salão.'];
+    }
+    if (mb_strlen($descricao, 'UTF-8') > 500) {
+        return ['sucesso' => false, 'mensagem' => 'A descrição deve ter no máximo 500 caracteres.'];
+    }
+
+    try {
+        mysqli_begin_transaction($conexao);
+
+        $cmd = mysqli_prepare($conexao, "UPDATE saloes SET salao_nome = ?, salao_nicho = ?, salao_cidade = ?, salao_descricao = ? WHERE idsalao = ?");
+        mysqli_stmt_bind_param($cmd, 'ssssi', $nome, $nichoNorm, $cidade, $descricao, $idsalao);
+        mysqli_stmt_execute($cmd);
+        mysqli_stmt_close($cmd);
+
+        $cmdMembros = mysqli_prepare($conexao, "UPDATE empresario SET empre_nicho = ?, empre_cidade = ? WHERE salao_idsalao = ?");
+        mysqli_stmt_bind_param($cmdMembros, 'ssi', $nichoNorm, $cidade, $idsalao);
+        mysqli_stmt_execute($cmdMembros);
+        mysqli_stmt_close($cmdMembros);
+
+        mysqli_commit($conexao);
+        return ['sucesso' => true, 'mensagem' => 'Informações do salão atualizadas com sucesso!'];
+    } catch (Throwable $e) {
+        mysqli_rollback($conexao);
+        error_log('[NEXORA] salaoAtualizarDados: ' . $e->getMessage());
+        return ['sucesso' => false, 'mensagem' => 'Erro ao atualizar os dados do salão.'];
+    }
+}
+
+function salaoRegenerarCodigo($conexao, $idsalao, $donoIdEmpresario) {
+    $idsalao = (int)$idsalao;
+    if (!salaoUsuarioEhDono($conexao, $idsalao, $donoIdEmpresario)) {
+        return ['sucesso' => false, 'mensagem' => 'Apenas o proprietário pode gerar um novo código.'];
+    }
+    $novoCodigo = salaoGerarCodigoUnico($conexao);
+    $cmd = mysqli_prepare($conexao, "UPDATE saloes SET salao_codigo = ? WHERE idsalao = ?");
+    mysqli_stmt_bind_param($cmd, 'si', $novoCodigo, $idsalao);
+    $ok = mysqli_stmt_execute($cmd);
+    mysqli_stmt_close($cmd);
+    return $ok
+        ? ['sucesso' => true, 'mensagem' => 'Novo código de convite gerado: ' . $novoCodigo]
+        : ['sucesso' => false, 'mensagem' => 'Não foi possível gerar um novo código agora.'];
+}
+
+function salaoAdicionarFuncionarioPorEmail($conexao, $idsalao, $donoIdEmpresario, $email, $especialidade = '') {
+    $idsalao = (int)$idsalao;
+    $email = trim((string)$email);
+    $especialidade = trim((string)$especialidade);
+
+    if (!salaoUsuarioEhDono($conexao, $idsalao, $donoIdEmpresario)) {
+        return ['sucesso' => false, 'mensagem' => 'Apenas o proprietário pode adicionar funcionários.'];
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['sucesso' => false, 'mensagem' => 'Informe um e-mail válido.'];
+    }
+
+    $salao = salaoBuscar($conexao, $idsalao);
+    $cmdUser = mysqli_prepare($conexao, "SELECT idusuarios, user_nome FROM usuarios WHERE user_email = ? LIMIT 1");
+    mysqli_stmt_bind_param($cmdUser, 's', $email);
+    mysqli_stmt_execute($cmdUser);
+    $resUser = mysqli_stmt_get_result($cmdUser);
+    $usuario = $resUser ? mysqli_fetch_assoc($resUser) : null;
+    mysqli_stmt_close($cmdUser);
+
+    if (!$usuario) {
+        return ['sucesso' => false, 'mensagem' => 'Nenhuma conta encontrada com esse e-mail. Use a opção de cadastrar novo funcionário ou envie o código do salão.'];
+    }
+
+    $idUser = (int)$usuario['idusuarios'];
+    $idEmpExistente = agendaIdEmpresarioDoUsuario($conexao, $idUser);
+    $nichoNorm = agendaNormalizarNicho($salao['salao_nicho'] ?? 'cabeleireiro');
+    if ($nichoNorm === 'neutro') {
+        $nichoNorm = 'cabeleireiro';
+    }
+    $nichos = agendaListarNichos();
+    $tipoFinal = $especialidade !== '' ? $especialidade : ($nichos[$nichoNorm]['nome'] ?? 'Cabeleireiro');
+    $cidade = $salao['salao_cidade'];
+
+    if ($idEmpExistente !== null) {
+        $profExistente = agendaBuscarProfissional($conexao, $idEmpExistente);
+        if ((int)($profExistente['salao_idsalao'] ?? 0) === $idsalao) {
+            return ['sucesso' => false, 'mensagem' => $usuario['user_nome'] . ' já faz parte da equipe deste salão.'];
+        }
+        if (!empty($profExistente['salao_idsalao'])) {
+            return ['sucesso' => false, 'mensagem' => 'Este profissional já pertence a outro salão cadastrado.'];
+        }
+
+        $sqlUpd = "UPDATE empresario
+                   SET salao_idsalao = ?, empre_papel = 'funcionario', empre_tipo = ?, empre_nicho = ?, empre_cidade = ?
+                   WHERE idempresario = ?";
+        $cmdUpd = mysqli_prepare($conexao, $sqlUpd);
+        mysqli_stmt_bind_param($cmdUpd, 'isssi', $idsalao, $tipoFinal, $nichoNorm, $cidade, $idEmpExistente);
+        $ok = mysqli_stmt_execute($cmdUpd);
+        mysqli_stmt_close($cmdUpd);
+        return $ok
+            ? ['sucesso' => true, 'mensagem' => $usuario['user_nome'] . ' foi adicionado(a) como funcionário(a) do salão!']
+            : ['sucesso' => false, 'mensagem' => 'Não foi possível vincular o funcionário agora.'];
+    }
+
+    agendaColunaNichoExiste($conexao);
+    $diasTrab = 'A definir';
+    $sqlIns = "INSERT INTO empresario (usuarios_idusuarios, salao_idsalao, empre_papel, empre_tipo, empre_nicho, empre_dias_trab, empre_cidade)
+               VALUES (?, ?, 'funcionario', ?, ?, ?, ?)";
+    $cmdIns = mysqli_prepare($conexao, $sqlIns);
+    mysqli_stmt_bind_param($cmdIns, 'iissss', $idUser, $idsalao, $tipoFinal, $nichoNorm, $diasTrab, $cidade);
+    $ok = mysqli_stmt_execute($cmdIns);
+    mysqli_stmt_close($cmdIns);
+
+    return $ok
+        ? ['sucesso' => true, 'mensagem' => $usuario['user_nome'] . ' foi adicionado(a) como funcionário(a) do salão!']
+        : ['sucesso' => false, 'mensagem' => 'Não foi possível adicionar o funcionário agora.'];
+}
+
+function salaoCadastrarNovoFuncionario($conexao, $idsalao, $donoIdEmpresario, $nome, $email, $telefone, $senhaPura, $especialidade = '') {
+    $idsalao = (int)$idsalao;
+    $nome = trim((string)$nome);
+    $email = trim((string)$email);
+    $telefone = trim((string)$telefone);
+    $senhaPura = (string)$senhaPura;
+    $especialidade = trim((string)$especialidade);
+
+    if (!salaoUsuarioEhDono($conexao, $idsalao, $donoIdEmpresario)) {
+        return ['sucesso' => false, 'mensagem' => 'Apenas o proprietário pode cadastrar funcionários.'];
+    }
+    if ($nome === '' || $email === '' || $telefone === '' || $senhaPura === '') {
+        return ['sucesso' => false, 'mensagem' => 'Preencha nome, e-mail, telefone e senha do funcionário.'];
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['sucesso' => false, 'mensagem' => 'Informe um e-mail válido para o funcionário.'];
+    }
+    if (strlen($senhaPura) < 8 || !preg_match('/[0-9]/', $senhaPura) || !preg_match('/[A-Z]/', $senhaPura)) {
+        return ['sucesso' => false, 'mensagem' => 'A senha do funcionário precisa ter 8+ caracteres, 1 número e 1 letra maiúscula.'];
+    }
+
+    $salao = salaoBuscar($conexao, $idsalao);
+    $nichoNorm = agendaNormalizarNicho($salao['salao_nicho'] ?? 'cabeleireiro');
+    if ($nichoNorm === 'neutro') {
+        $nichoNorm = 'cabeleireiro';
+    }
+    $nichos = agendaListarNichos();
+    $tipoFinal = $especialidade !== '' ? $especialidade : ($nichos[$nichoNorm]['nome'] ?? 'Cabeleireiro');
+    $cidade = $salao['salao_cidade'];
+    $senhaHash = password_hash($senhaPura, PASSWORD_DEFAULT);
+
+    try {
+        mysqli_begin_transaction($conexao);
+        @mysqli_query($conexao, "ALTER TABLE usuarios MODIFY COLUMN user_telefone VARCHAR(20) NULL");
+
+        $fotoNull = null;
+        $cmdUser = mysqli_prepare($conexao, "INSERT INTO usuarios (user_nome, user_email, user_senha, user_telefone, user_fotos) VALUES (?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($cmdUser, 'sssss', $nome, $email, $senhaHash, $telefone, $fotoNull);
+        mysqli_stmt_execute($cmdUser);
+        $idNovoUser = mysqli_stmt_insert_id($cmdUser);
+        mysqli_stmt_close($cmdUser);
+
+        agendaColunaNichoExiste($conexao);
+        $diasTrab = 'A definir';
+        $cmdEmp = mysqli_prepare($conexao, "INSERT INTO empresario (usuarios_idusuarios, salao_idsalao, empre_papel, empre_tipo, empre_nicho, empre_dias_trab, empre_cidade)
+                                            VALUES (?, ?, 'funcionario', ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($cmdEmp, 'iissss', $idNovoUser, $idsalao, $tipoFinal, $nichoNorm, $diasTrab, $cidade);
+        mysqli_stmt_execute($cmdEmp);
+        mysqli_stmt_close($cmdEmp);
+
+        mysqli_commit($conexao);
+        return ['sucesso' => true, 'mensagem' => 'Funcionário ' . $nome . ' cadastrado! Ele já pode fazer login, configurar os horários e moldar os próprios serviços.'];
+    } catch (mysqli_sql_exception $e) {
+        mysqli_rollback($conexao);
+        if ((int)$e->getCode() === 1062) {
+            return ['sucesso' => false, 'mensagem' => 'Já existe uma conta cadastrada com este e-mail. Use a aba "Vincular conta existente".'];
+        }
+        error_log('[NEXORA] salaoCadastrarNovoFuncionario: ' . $e->getMessage());
+        return ['sucesso' => false, 'mensagem' => 'Erro ao cadastrar o funcionário.'];
+    } catch (Throwable $e) {
+        mysqli_rollback($conexao);
+        error_log('[NEXORA] salaoCadastrarNovoFuncionario: ' . $e->getMessage());
+        return ['sucesso' => false, 'mensagem' => 'Erro ao cadastrar o funcionário.'];
+    }
+}
+
+function salaoRemoverFuncionario($conexao, $idsalao, $donoIdEmpresario, $idEmpresarioRemover) {
+    $idsalao = (int)$idsalao;
+    $donoIdEmpresario = (int)$donoIdEmpresario;
+    $idEmpresarioRemover = (int)$idEmpresarioRemover;
+
+    if (!salaoUsuarioEhDono($conexao, $idsalao, $donoIdEmpresario)) {
+        return ['sucesso' => false, 'mensagem' => 'Apenas o proprietário pode remover funcionários do salão.'];
+    }
+    if ($idEmpresarioRemover <= 0 || $idEmpresarioRemover === $donoIdEmpresario) {
+        return ['sucesso' => false, 'mensagem' => 'Não é possível remover o proprietário do salão.'];
+    }
+
+    $cmd = mysqli_prepare($conexao, "UPDATE empresario SET salao_idsalao = NULL, empre_papel = 'dono' WHERE idempresario = ? AND salao_idsalao = ?");
+    mysqli_stmt_bind_param($cmd, 'ii', $idEmpresarioRemover, $idsalao);
+    mysqli_stmt_execute($cmd);
+    $afetou = mysqli_stmt_affected_rows($cmd) > 0;
+    mysqli_stmt_close($cmd);
+
+    return $afetou
+        ? ['sucesso' => true, 'mensagem' => 'Funcionário desvinculado do salão.']
+        : ['sucesso' => false, 'mensagem' => 'Funcionário não encontrado neste salão.'];
+}
+
+function salaoAtualizarEspecialidadeMembro($conexao, $idempresario, $especialidade) {
+    $idempresario = (int)$idempresario;
+    $especialidade = trim((string)$especialidade);
+    if ($idempresario <= 0 || mb_strlen($especialidade, 'UTF-8') < 2 || mb_strlen($especialidade, 'UTF-8') > 120) {
+        return ['sucesso' => false, 'mensagem' => 'Informe uma especialidade ou função válida (2 a 120 caracteres).'];
+    }
+    $cmd = mysqli_prepare($conexao, "UPDATE empresario SET empre_tipo = ? WHERE idempresario = ?");
+    mysqli_stmt_bind_param($cmd, 'si', $especialidade, $idempresario);
+    $ok = mysqli_stmt_execute($cmd);
+    mysqli_stmt_close($cmd);
+    return $ok
+        ? ['sucesso' => true, 'mensagem' => 'Especialidade atualizada!']
+        : ['sucesso' => false, 'mensagem' => 'Não foi possível atualizar agora.'];
 }
 
 

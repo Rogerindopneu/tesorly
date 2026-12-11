@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro · NEXORA por rogf.software</title>
 
+    <link rel="icon" href="../nexora-logo/nexora-logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="../nexora-logo/nexora-logo/svg/icone-cor-fundo-claro.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="../nexora-logo/nexora-logo/png/app-icone/app-icone-azul-180px.png">
+
     <!-- Fontes Sofisticadas de Alta Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -183,28 +187,27 @@
             text-decoration: none;
         }
 
-        .brand_icon_box {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
+        .visual_logo_nexora {
             height: 30px;
-            border-radius: 7px;
-            background: var(--destaque-primario);
-            color: #FFFFFF;
-            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+            width: auto;
+            display: block;
+            margin-bottom: 14px;
         }
 
-        .brand_name_cadastro {
+        .brand_logo_cadastro_img {
+            height: 34px;
+            width: auto;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .brand_logo_wrap:hover .brand_logo_cadastro_img {
+            transform: translateY(-1px);
+        }
+
+        .subtitulo_card_cadastro strong {
             font-family: var(--fonte-sofisticada);
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: -0.035em;
             color: var(--texto-principal);
-        }
-
-        .brand_name_cadastro span {
-            color: var(--destaque-primario);
         }
 
         .titulo_card_cadastro {
@@ -557,7 +560,7 @@
         <img src="../imagens/cabelo.png" alt="Espaço NEXORA" class="foto_cadastro">
         <div class="visual_overlay_gradiente"></div>
         <div class="visual_info_box">
-            <span class="visual_tag_empresa">Plataforma NEXORA</span>
+            <img src="../nexora-logo/nexora-logo/svg/horizontal-cor-fundo-escuro.svg" alt="NEXORA" class="visual_logo_nexora">
             <h2 class="visual_titulo_empresa">Gestão e estética em harmonia.</h2>
             <p class="visual_desc_empresa">Conectamos os melhores profissionais da beleza aos seus clientes de forma rápida, inteligente e profissional.</p>
         </div>
@@ -567,17 +570,11 @@
     <main class="coluna_form_cadastro">
         <form action="../saves/save_user.php" method="post" id="form" class="form_cadastro" enctype="multipart/form-data" novalidate>
             <div class="header_card_cadastro">
-                <a href="../index.php" class="brand_logo_wrap">
-                    <span class="brand_icon_box" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="16 18 22 12 16 6"></polyline>
-                            <polyline points="8 6 2 12 8 18"></polyline>
-                        </svg>
-                    </span>
-                    <span class="brand_name_cadastro">rogf<span>.software</span></span>
+                <a href="../index.php" class="brand_logo_wrap" aria-label="NEXORA">
+                    <img src="../nexora-logo/nexora-logo/svg/horizontal-cor-fundo-claro.svg" alt="NEXORA" class="brand_logo_cadastro_img">
                 </a>
                 <h1 class="titulo_card_cadastro">Criar Conta</h1>
-                <p class="subtitulo_card_cadastro">Junte-se à plataforma <strong>NEXORA</strong></p>
+                <p class="subtitulo_card_cadastro">Plataforma oficial · por <strong>rogf.software</strong></p>
             </div>
 
             <!-- Banner de erro caso tente enviar inválido -->

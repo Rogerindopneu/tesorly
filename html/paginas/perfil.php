@@ -389,6 +389,28 @@ if (!empty($usuario['user_fotos'])) {
                     <span class="valor_dado"><?= htmlspecialchars($dadosEmpresario['empre_cidade'] ?? 'Não informada') ?></span>
                 </div>
             </div>
+
+            <!-- Salão vinculado -->
+            <div class="card_dado_item" style="grid-column: 1 / -1;">
+                <div class="icone_dado_box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                </div>
+                <div class="texto_dado_box">
+                    <span class="label_dado">Salão Vinculado</span>
+                    <span class="valor_dado">
+                        <?php if (!empty($dadosEmpresario['idsalao']) && !empty($dadosEmpresario['salao_nome'])): ?>
+                            <a href="?pagina=salao&amp;id=<?= (int)$dadosEmpresario['idsalao'] ?>" style="color: inherit; text-decoration: underline;">
+                                <?= htmlspecialchars($dadosEmpresario['salao_nome']) ?>
+                            </a>
+                            <span style="font-weight: 500; font-size: 0.85rem; color: var(--cor-card-sub, #64748B);">
+                                · <?= ((int)($dadosEmpresario['dono_idempresario'] ?? 0) === (int)$idEmpresario || ($dadosEmpresario['empre_papel'] ?? '') === 'dono') ? 'Proprietário(a)' : 'Funcionário(a)' ?>
+                            </span>
+                        <?php else: ?>
+                            <a href="?pagina=meu_salao" style="color: var(--cor-destaque, #0284C7);">Cadastrar ou vincular salão</a>
+                        <?php endif; ?>
+                    </span>
+                </div>
+            </div>
         <?php else: ?>
             <!-- Segurança -->
             <div class="card_dado_item">
@@ -427,6 +449,9 @@ if (!empty($usuario['user_fotos'])) {
             </a>
 
             <?php if ($ehEmpresario): ?>
+                <a href="?pagina=meu_salao" class="btn_perfil_acao btn_perfil_secundario">
+                    Meu salão
+                </a>
                 <a href="?pagina=meus_servicos" class="btn_perfil_acao btn_perfil_secundario">
                     Gerenciar serviços
                 </a>

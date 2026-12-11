@@ -53,7 +53,12 @@ $agora = date('Y-m-d H:i:s');
             <li class="card_agenda item_agenda">
                 <div>
                     <strong><?= date('d/m/Y', strtotime($a['agend_horario'])) ?> às <?= date('H:i', strtotime($a['agend_horario'])) ?></strong>
-                    <p><?= htmlspecialchars($a['profissional']) ?> · <?= htmlspecialchars($a['empre_tipo']) ?></p>
+                    <p>
+                        <?= htmlspecialchars($a['profissional']) ?> · <?= htmlspecialchars($a['empre_tipo']) ?>
+                        <?php if (!empty($a['idsalao']) && !empty($a['salao_nome'])): ?>
+                            · <a href="?pagina=salao&amp;id=<?= (int)$a['idsalao'] ?>" style="color: var(--cor-destaque, #0284C7); font-weight: 600; text-decoration: none;"><?= htmlspecialchars($a['salao_nome']) ?></a>
+                        <?php endif; ?>
+                    </p>
                     <p class="sub_agenda"><?= htmlspecialchars($a['serv_nome']) ?> · <?= htmlspecialchars(agendaDuracaoTexto($a['serv_tempo'])) ?> · R$ <?= number_format((float)$a['serv_valor'], 2, ',', '.') ?></p>
                 </div>
                 <span class="status_agenda status_<?= htmlspecialchars($a['agend_status']) ?>"><?= htmlspecialchars(agendaStatusTexto($a['agend_status'])) ?></span>

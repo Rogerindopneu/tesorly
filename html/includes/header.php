@@ -20,15 +20,24 @@ $menuGeral = [
 ];
 
 $menuEmpresario = [
+    'meu_salao'     => 'Meu salão',
     'servicos'      => 'Serviços disponíveis',
     'meus_horarios' => 'Meus horários',
     'clientes'      => 'Clientes',
 ];
 
 $paginaMenu = $pagina;
-if ($pagina === 'profissional') { $paginaMenu = 'profissionais'; }   // perfil de um profissional
+if ($pagina === 'profissional' || $pagina === 'salao') { $paginaMenu = 'profissionais'; }   // perfil de um profissional ou salão
 if ($pagina === 'meus_servicos') { $paginaMenu = 'servicos'; }       // formulário de serviço
 if ($pagina === 'cliente') { $paginaMenu = 'clientes'; }             // perfil e anamnese do cliente (exclusivo profissional)
+
+if ($nichoTema === 'barbearia') {
+    $logoNexoraTopo = '../nexora-logo/nexora-logo/svg/horizontal-mono-branco.svg';
+} elseif ($nichoTema === 'neutro') {
+    $logoNexoraTopo = '../nexora-logo/nexora-logo/svg/horizontal-cor-fundo-claro.svg';
+} else {
+    $logoNexoraTopo = '../nexora-logo/nexora-logo/svg/horizontal-mono-chumbo.svg';
+}
 ?>
 
 
@@ -37,6 +46,9 @@ if ($pagina === 'cliente') { $paginaMenu = 'clientes'; }             // perfil e
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../nexora-logo/nexora-logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="../nexora-logo/nexora-logo/svg/icone-cor-fundo-claro.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="../nexora-logo/nexora-logo/png/app-icone/app-icone-azul-180px.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -48,7 +60,9 @@ if ($pagina === 'cliente') { $paginaMenu = 'clientes'; }             // perfil e
     <div class="page_pagprod">
         <header class="topo_pagprod">
             <div class="topo_marca_box">
-                <a href="?pagina=agenda" class="logo_pagprod">NEXORA</a>
+                <a href="?pagina=agenda" class="logo_pagprod" aria-label="NEXORA">
+                    <img src="<?= htmlspecialchars($logoNexoraTopo) ?>" alt="NEXORA" class="logo_pagprod_img">
+                </a>
                 <?php if ($nichoTema !== 'neutro'): ?>
                     <span class="badge_nicho_topo"><?= htmlspecialchars($infoNichoTema['nome']) ?></span>
                 <?php endif; ?>

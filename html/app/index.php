@@ -20,8 +20,8 @@ if (!is_string($pagina)) {
     $pagina = 'produtos';
 }
 
-$paginasPermitidas = ['agenda', 'avalie', 'perfil', 'profissionais', 'profissional', 'editar_perfil'];
-$paginasEmpresario = ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente'];
+$paginasPermitidas = ['agenda', 'avalie', 'perfil', 'profissionais', 'profissional', 'salao', 'editar_perfil'];
+$paginasEmpresario = ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente', 'meu_salao'];
 
 if ($ehEmpresario) {
     $paginasPermitidas = array_merge($paginasPermitidas, $paginasEmpresario);

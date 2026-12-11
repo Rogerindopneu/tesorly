@@ -16,12 +16,16 @@ $comentarios = listarcomentarios($conexao);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../nexora-logo/nexora-logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="../nexora-logo/nexora-logo/svg/icone-cor-fundo-claro.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="../nexora-logo/nexora-logo/png/app-icone/app-icone-azul-180px.png">
     <link rel="stylesheet" href="../css/style.css">
     <title>Comentários Recentes - NEXORA</title>
     <style>
         body {
-            background: #ECE7F6;
-            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #F8FAFC;
+            color: #0F172A;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
             padding: 30px 20px;
         }
         .container_comentarios {
@@ -32,19 +36,35 @@ $comentarios = listarcomentarios($conexao);
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
             margin-bottom: 24px;
         }
+        .topo_marca_coment {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .topo_logo_coment {
+            height: 28px;
+            width: auto;
+            display: block;
+        }
         .topo_header h1 {
-            color: #6B2F5C;
-            font-size: 1.8rem;
+            color: #0F172A;
+            font-size: 1.65rem;
         }
         .btn_voltar {
-            background: #6B2F5C;
+            background: #0284C7;
             color: #fff;
-            padding: 8px 16px;
+            padding: 9px 18px;
             border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
+            transition: background 0.18s ease;
+        }
+        .btn_voltar:hover {
+            background: #0369A1;
         }
         .feed_comentarios {
             display: flex;
@@ -58,21 +78,22 @@ $comentarios = listarcomentarios($conexao);
             padding: 20px;
             border-radius: 16px;
             background: #ffffff;
-            box-shadow: 0 4px 16px rgba(74, 45, 92, 0.08);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
         }
         .avatar_comentario {
             width: 56px;
             height: 56px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid #6B2F5C;
+            border: 2.5px solid #0284C7;
         }
         .conteudo_comentario {
             flex: 1;
         }
         .autor_comentario {
             font-weight: 700;
-            color: #2E2340;
+            color: #0F172A;
             font-size: 1.05rem;
         }
         .estrelas {
@@ -82,7 +103,7 @@ $comentarios = listarcomentarios($conexao);
             margin: 4px 0;
         }
         .texto_comentario {
-            color: #4B5563;
+            color: #334155;
             font-size: 0.95rem;
             line-height: 1.5;
         }
@@ -91,7 +112,12 @@ $comentarios = listarcomentarios($conexao);
 <body>
     <div class="container_comentarios">
         <div class="topo_header">
-            <h1>Avaliações e Comentários</h1>
+            <div class="topo_marca_coment">
+                <a href="../index.php" aria-label="NEXORA">
+                    <img src="../nexora-logo/nexora-logo/svg/horizontal-cor-fundo-claro.svg" alt="NEXORA" class="topo_logo_coment">
+                </a>
+                <h1>Avaliações e Comentários</h1>
+            </div>
             <a href="../index.php" class="btn_voltar">← Início</a>
         </div>
 

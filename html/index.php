@@ -23,6 +23,11 @@ $vTime = time();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEXORA · por rogf.software</title>
 
+    <!-- Identidade Visual & Favicons NEXORA -->
+    <link rel="icon" href="nexora-logo/nexora-logo/favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="nexora-logo/nexora-logo/svg/icone-cor-fundo-claro.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="nexora-logo/nexora-logo/png/app-icone/app-icone-azul-180px.png">
+
     <!-- Fontes Sofisticadas de Alta Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,36 +104,67 @@ $vTime = time();
         }
 
         .brand_index {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 12px;
             text-decoration: none;
         }
 
-        .brand_icon_box {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: #0284C7;
-            color: #FFFFFF;
-            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+        .brand_logo_nexora_header {
+            height: 30px;
+            width: auto;
+            display: block;
+            transition: transform 0.2s ease;
         }
 
-        .brand_name_index {
+        .brand_index:hover .brand_logo_nexora_header {
+            transform: translateY(-1px);
+        }
+
+        .brand_divider_index {
+            width: 1px;
+            height: 20px;
+            background: var(--borda);
+            flex-shrink: 0;
+        }
+
+        .brand_sub_rogf {
             font-family: var(--fonte-sofisticada);
-            font-size: 1.35rem;
-            font-weight: 700;
-            letter-spacing: -0.035em;
-            color: var(--texto-principal);
-            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--texto-secundario);
+            white-space: nowrap;
         }
 
-        .brand_name_index span {
+        .brand_sub_rogf strong {
+            color: var(--texto-principal);
+            font-weight: 700;
+        }
+
+        .brand_sub_rogf span {
             color: var(--destaque-primario);
-            font-weight: 600;
+        }
+
+        .carrossel_badge_icone {
+            width: 16px;
+            height: 16px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .hero_logo_lockup {
+            height: 36px;
+            width: auto;
+            display: block;
+            margin-bottom: 18px;
+        }
+
+        .footer_logo_nexora {
+            height: 32px;
+            width: auto;
+            display: inline-block;
+            margin-bottom: 14px;
         }
 
         .nav_list_index {
@@ -824,6 +860,10 @@ $vTime = time();
                 padding: 48px 24px;
                 text-align: center;
             }
+            .hero_logo_lockup {
+                margin-left: auto;
+                margin-right: auto;
+            }
             .hero_buttons_index {
                 justify-content: center;
             }
@@ -886,16 +926,12 @@ $vTime = time();
 
     <div class="scroll_progress_index" id="scroll_progresso" aria-hidden="true"></div>
 
-    <!-- ◢◤ CABEÇALHO TECNOLÓGICO COM MARCA ROGF.SOFTWARE ◢◤ -->
+    <!-- ◢◤ CABEÇALHO COM LOGOTIPO OFICIAL NEXORA · POR ROGF.SOFTWARE ◢◤ -->
     <header class="header_index">
-        <a href="#destaques" class="brand_index">
-            <span class="brand_icon_box" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="16 18 22 12 16 6"></polyline>
-                    <polyline points="8 6 2 12 8 18"></polyline>
-                </svg>
-            </span>
-            <span class="brand_name_index">rogf<span>.software</span></span>
+        <a href="#destaques" class="brand_index" aria-label="NEXORA por rogf.software">
+            <img src="nexora-logo/nexora-logo/svg/horizontal-cor-fundo-claro.svg" alt="NEXORA" class="brand_logo_nexora_header">
+            <span class="brand_divider_index" aria-hidden="true"></span>
+            <span class="brand_sub_rogf">por <strong>rogf<span>.software</span></strong></span>
         </a>
 
         <nav class="nav_index">
@@ -917,7 +953,7 @@ $vTime = time();
     <section class="carrossel_secao_index" id="destaques">
         <div class="carrossel_topo_intro">
             <div class="carrossel_badge_intro">
-                <span class="ponto_ativo"></span>
+                <img src="nexora-logo/nexora-logo/svg/icone-cor-fundo-claro.svg" alt="" aria-hidden="true" class="carrossel_badge_icone">
                 <span>Ecossistema Especializado · NEXORA</span>
             </div>
             <h1 class="carrossel_titulo_intro">Descubra as Especialidades Atendidas</h1>
@@ -1017,6 +1053,7 @@ $vTime = time();
     <!-- ◢◤ VISÃO GERAL / HERO ◢◤ -->
     <section class="hero_index" id="home">
         <div class="hero_text_index">
+            <img src="nexora-logo/nexora-logo/svg/horizontal-cor-fundo-claro.svg" alt="NEXORA" class="hero_logo_lockup">
             <h2 style="font-size: 2.8rem; font-weight: 800; line-height: 1.1; color: var(--texto-principal); letter-spacing: -0.03em;">
                 O Controle do Seu Espaço na Palma da Mão.
             </h2>
@@ -1131,6 +1168,7 @@ $vTime = time();
 
     <!-- ◢◤ RODAPÉ ◢◤ -->
     <footer class="footer_index">
+        <img src="nexora-logo/nexora-logo/svg/horizontal-cor-fundo-escuro.svg" alt="NEXORA" class="footer_logo_nexora">
         <p>&copy; <?= date('Y') ?> NEXORA. Todos os direitos reservados.</p>
         <p>Criado e mantido com excelência por <strong>rogf.software</strong></p>
     </footer>

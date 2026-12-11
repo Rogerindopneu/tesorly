@@ -20,6 +20,9 @@ $expediente = agendaExpediente($conexao, $idempresario);
 $foto = !empty($profissional['user_fotos']) ? '../uploads/usuarios/' . $profissional['user_fotos'] : '../imagens/fotouser.png';
 $nichoProf = agendaObterNicho($profissional);
 $infoProf = agendaInfoNicho($nichoProf);
+$idSalaoProf = (int)($profissional['idsalao'] ?? 0);
+$nomeSalaoProf = trim((string)($profissional['salao_nome'] ?? ''));
+$ehDonoSalao = $idSalaoProf > 0 && ((int)($profissional['dono_idempresario'] ?? 0) === $idempresario || ($profissional['empre_papel'] ?? '') === 'dono');
 
 $nomesDia = ['dom' => 'Dom', 'seg' => 'Seg', 'ter' => 'Ter', 'qua' => 'Qua', 'qui' => 'Qui', 'sex' => 'Sex', 'sab' => 'Sáb'];
 $nomesMes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -30,7 +33,7 @@ $nomesMes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out
 
     <div class="card_agenda cabecalho_prof_agenda">
         <img class="foto_prof_agenda" src="<?= htmlspecialchars($foto) ?>" alt="Foto de <?= htmlspecialchars($profissional['user_nome']) ?>">
-        <div>
+        <div class="cabecalho_prof_info">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <h2><?= htmlspecialchars($profissional['user_nome']) ?></h2>
                 <span class="badge_nicho_card badge_nicho_<?= $nichoProf ?>">
@@ -38,6 +41,20 @@ $nomesMes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out
                 </span>
             </div>
             <p class="sub_agenda"><?= htmlspecialchars($profissional['empre_tipo'] ?? $infoProf['nome']) ?> · <?= htmlspecialchars($profissional['empre_cidade']) ?></p>
+
+            <?php if ($idSalaoProf > 0 && $nomeSalaoProf !== ''): ?>
+                <a class="link_salao_perfil" href="?pagina=salao&amp;id=<?= $idSalaoProf ?>" title="Clique para ver o salão e os profissionais">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>
+                        Salão: <strong><?= htmlspecialchars($nomeSalaoProf) ?></strong>
+                        <span class="link_salao_papel">· <?= $ehDonoSalao ? 'Proprietário(a)' : 'Profissional' ?></span>
+                    </span>
+                    <span class="link_salao_seta">Ver salão →</span>
+                </a>
+            <?php endif; ?>
         </div>
         <a class="link_voltar_agenda" href="?pagina=profissionais">← Profissionais</a>
     </div>

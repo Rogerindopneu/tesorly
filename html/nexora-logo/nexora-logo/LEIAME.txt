@@ -1,0 +1,4 @@
+NEXORA · por rogf.software
+Pastas: svg/ (vetores, sem fontes: o logotipo esta em curvas) e png/ (fundo transparente, exceto app-icone).
+Cores: chumbo #0F172A, ardosia #334155, off-white #F8FAFC, azul #0284C7 (#38BDF8 sobre fundo escuro).
+Use cor-fundo-claro / cor-fundo-escuro conforme o fundo; mono-* para uma cor so.
