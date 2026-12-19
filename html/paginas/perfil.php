@@ -40,7 +40,8 @@ if (!empty($usuario['user_fotos'])) {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    max-width: 820px;
+    width: 100%;
+    max-width: 1080px;
     margin: 0 auto;
 }
 

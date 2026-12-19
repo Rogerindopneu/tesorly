@@ -391,7 +391,7 @@ function agendaDeterminarTemaAtivo($conexao, $pagina = '', $idParam = 0, $ehEmpr
     }
 
     // 3. Se o usuário logado for empresário administrando as páginas exclusivas do seu próprio espaço/negócio
-    if ($ehEmpresario && $meuIdEmpresario > 0 && in_array($pagina, ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente', 'meu_salao'], true)) {
+    if ($ehEmpresario && $meuIdEmpresario > 0 && in_array($pagina, ['servicos', 'meus_servicos', 'meus_horarios', 'clientes', 'cliente', 'meu_salao', 'meus_produtos'], true)) {
         $prof = agendaBuscarProfissional($conexao, $meuIdEmpresario);
         if ($prof) {
             $nicho = agendaObterNicho($prof);
@@ -1301,8 +1301,9 @@ function servicoCriar($conexao, $idempresario, $nome, $valor, $descricao, $tempo
     $comando = mysqli_prepare($conexao, $sql);
     mysqli_stmt_bind_param($comando, 'sdsssi', $nome, $valor, $descricao, $tempo, $foto, $idempresario);
     $funcionou = mysqli_stmt_execute($comando);
+    $novoId = $funcionou ? (int)mysqli_stmt_insert_id($comando) : 0;
     mysqli_stmt_close($comando);
-    return $funcionou;
+    return $funcionou ? ($novoId > 0 ? $novoId : true) : false;
 }
 
 // só devolve o serviço se ele for DESSE empresário
@@ -2454,6 +2455,401 @@ function obterEstatisticasComentarios($conexao) {
         'total' => 0, 'media' => 5.0,
         'estrelas_5' => 0, 'estrelas_4' => 0, 'estrelas_3' => 0, 'estrelas_2' => 0, 'estrelas_1' => 0
     ];
+}
+
+
+//--------------------PRODUTOS E BALANCEADOR DE SERVIÇOS (exclusivo do profissional)-----------------------//
+
+function produtoGarantirEstrutura($conexao) {
+    static $garantido = false;
+    if ($garantido) {
+        return true;
+    }
+    try {
+        @mysqli_set_charset($conexao, 'utf8mb4');
+
+        $colValor = @mysqli_query($conexao, "SHOW COLUMNS FROM produtos LIKE 'prod_valor'");
+        if (!$colValor || mysqli_num_rows($colValor) === 0) {
+            @mysqli_query($conexao, "ALTER TABLE produtos ADD COLUMN prod_valor DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER prod_marca");
+        }
+
+        $colMedQtd = @mysqli_query($conexao, "SHOW COLUMNS FROM produtos LIKE 'prod_medida_qtd'");
+        if (!$colMedQtd || mysqli_num_rows($colMedQtd) === 0) {
+            @mysqli_query($conexao, "ALTER TABLE produtos ADD COLUMN prod_medida_qtd DECIMAL(10,2) NULL AFTER prod_valor");
+        }
+
+        $colMedUn = @mysqli_query($conexao, "SHOW COLUMNS FROM produtos LIKE 'prod_medida_un'");
+        if (!$colMedUn || mysqli_num_rows($colMedUn) === 0) {
+            @mysqli_query($conexao, "ALTER TABLE produtos ADD COLUMN prod_medida_un VARCHAR(20) NULL AFTER prod_medida_qtd");
+        }
+
+        $sqlPivot = "CREATE TABLE IF NOT EXISTS servico_produtos (
+            idservico_produto INT NOT NULL AUTO_INCREMENT,
+            servicos_idservicos INT NOT NULL,
+            produtos_idprodutos INT NOT NULL,
+            sp_quantidade DECIMAL(10,3) NOT NULL DEFAULT 1.000,
+            PRIMARY KEY (idservico_produto),
+            UNIQUE INDEX uk_servico_produto (servicos_idservicos, produtos_idprodutos),
+            INDEX fk_sp_servico_idx (servicos_idservicos),
+            INDEX fk_sp_produto_idx (produtos_idprodutos),
+            CONSTRAINT fk_sp_servico
+                FOREIGN KEY (servicos_idservicos) REFERENCES servicos (idservicos)
+                ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_sp_produto
+                FOREIGN KEY (produtos_idprodutos) REFERENCES produtos (idprodutos)
+                ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB";
+        @mysqli_query($conexao, $sqlPivot);
+
+        $garantido = true;
+        return true;
+    } catch (Throwable $e) {
+        error_log('[NEXORA] produtoGarantirEstrutura: ' . $e->getMessage());
+    }
+    return false;
+}
+
+function produtoUnidadesMedida() {
+    return [
+        'ml'   => 'ml (Mililitros)',
+        'L'    => 'L (Litros)',
+        'g'    => 'g (Gramas)',
+        'kg'   => 'kg (Quilogramas)',
+        'un'   => 'un (Unidades)',
+        'dose' => 'dose (Doses/Aplicações)',
+    ];
+}
+
+function produtoValidarFoto($arquivo) {
+    return servicoValidarFoto($arquivo);
+}
+
+function produtoUploadFoto($arquivo) {
+    if (!is_array($arquivo) || ($arquivo['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if (produtoValidarFoto($arquivo) !== null) {
+        return false;
+    }
+
+    $pasta = __DIR__ . '/uploads/produtos/';
+    if (!is_dir($pasta) && !mkdir($pasta, 0755, true)) {
+        return false;
+    }
+
+    $info = getimagesize($arquivo['tmp_name']);
+    $extensoes = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+    $nome = 'prod_' . bin2hex(random_bytes(8)) . '.' . $extensoes[$info[2]];
+    if (!move_uploaded_file($arquivo['tmp_name'], $pasta . $nome)) {
+        return false;
+    }
+    return $nome;
+}
+
+function produtoRemoverFoto($nome) {
+    if (is_string($nome) && preg_match('/^prod_[a-f0-9]{16}\.(jpg|png|webp)$/', $nome)) {
+        @unlink(__DIR__ . '/uploads/produtos/' . $nome);
+    }
+}
+
+function produtoValidarCampos($post) {
+    $nome = trim((string)($post['nome'] ?? ''));
+    $marca = trim((string)($post['marca'] ?? ''));
+    $valorTexto = str_replace(',', '.', trim((string)($post['valor'] ?? '')));
+    $medidaQtdTexto = str_replace(',', '.', trim((string)($post['medida_qtd'] ?? '')));
+    $medidaUn = trim((string)($post['medida_un'] ?? ''));
+    $unidades = produtoUnidadesMedida();
+
+    if (mb_strlen($nome, 'UTF-8') < 2 || mb_strlen($nome, 'UTF-8') > 120) {
+        return ['erro' => 'Informe o nome do produto (de 2 a 120 caracteres).'];
+    }
+    if (mb_strlen($marca, 'UTF-8') < 1 || mb_strlen($marca, 'UTF-8') > 120) {
+        return ['erro' => 'Informe a marca do produto (até 120 caracteres).'];
+    }
+    if (!is_numeric($valorTexto) || (float)$valorTexto <= 0 || (float)$valorTexto > 99999999.99) {
+        return ['erro' => 'Informe um valor maior que zero para o produto.'];
+    }
+
+    // Medida é totalmente opcional: se não preencher, calcula por unidade/uso
+    $medidaQtd = null;
+    $medidaUnFinal = null;
+
+    if ($medidaQtdTexto !== '' || $medidaUn !== '') {
+        if ($medidaQtdTexto === '' || $medidaUn === '') {
+            return ['erro' => 'Para usar medida no produto, preencha a quantidade e a unidade (ou deixe ambos em branco).'];
+        }
+        if (!is_numeric($medidaQtdTexto) || (float)$medidaQtdTexto <= 0 || (float)$medidaQtdTexto > 9999999.99) {
+            return ['erro' => 'Informe uma quantidade de medida maior que zero.'];
+        }
+        if (!isset($unidades[$medidaUn])) {
+            return ['erro' => 'Unidade de medida inválida.'];
+        }
+        $medidaQtd = round((float)$medidaQtdTexto, 2);
+        $medidaUnFinal = $medidaUn;
+    }
+
+    return [
+        'erro'       => null,
+        'nome'       => $nome,
+        'marca'      => $marca,
+        'valor'      => round((float)$valorTexto, 2),
+        'medida_qtd' => $medidaQtd,
+        'medida_un'  => $medidaUnFinal,
+    ];
+}
+
+function produtoListarDoEmpresario($conexao, $idempresario) {
+    $idempresario = (int)$idempresario;
+    if ($idempresario <= 0 || !produtoGarantirEstrutura($conexao)) {
+        return [];
+    }
+    $sql = "SELECT idprodutos, prod_nome, prod_marca, prod_valor, prod_medida_qtd, prod_medida_un, prod_fotos
+            FROM produtos
+            WHERE empresario_idempresario = ?
+            ORDER BY prod_nome ASC";
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return [];
+    }
+    mysqli_stmt_bind_param($cmd, 'i', $idempresario);
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $lista = [];
+    while ($linha = mysqli_fetch_assoc($res)) {
+        $lista[] = $linha;
+    }
+    mysqli_stmt_close($cmd);
+    return $lista;
+}
+
+function produtoBuscarDoEmpresario($conexao, $idproduto, $idempresario) {
+    $idproduto = (int)$idproduto;
+    $idempresario = (int)$idempresario;
+    if ($idproduto <= 0 || $idempresario <= 0 || !produtoGarantirEstrutura($conexao)) {
+        return null;
+    }
+    $sql = "SELECT idprodutos, prod_nome, prod_marca, prod_valor, prod_medida_qtd, prod_medida_un, prod_fotos
+            FROM produtos
+            WHERE idprodutos = ? AND empresario_idempresario = ?
+            LIMIT 1";
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return null;
+    }
+    mysqli_stmt_bind_param($cmd, 'ii', $idproduto, $idempresario);
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $prod = $res ? mysqli_fetch_assoc($res) : null;
+    mysqli_stmt_close($cmd);
+    return $prod ?: null;
+}
+
+function produtoCriar($conexao, $idempresario, $nome, $marca, $valor, $medidaQtd, $medidaUn, $foto) {
+    if (!produtoGarantirEstrutura($conexao)) {
+        return false;
+    }
+    $sql = "INSERT INTO produtos (prod_nome, prod_marca, prod_valor, prod_medida_qtd, prod_medida_un, prod_fotos, empresario_idempresario)
+            VALUES (?, ?, ?, ?, ?, ?, ?)";
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return false;
+    }
+    $qtdParam = $medidaQtd !== null ? (string)$medidaQtd : null;
+    mysqli_stmt_bind_param($cmd, 'ssdsssi', $nome, $marca, $valor, $qtdParam, $medidaUn, $foto, $idempresario);
+    $ok = mysqli_stmt_execute($cmd);
+    mysqli_stmt_close($cmd);
+    return $ok;
+}
+
+function produtoAtualizar($conexao, $idproduto, $idempresario, $nome, $marca, $valor, $medidaQtd, $medidaUn, $foto) {
+    if (!produtoGarantirEstrutura($conexao)) {
+        return false;
+    }
+    $qtdParam = $medidaQtd !== null ? (string)$medidaQtd : null;
+    if ($foto === null) {
+        $sql = "UPDATE produtos
+                SET prod_nome = ?, prod_marca = ?, prod_valor = ?, prod_medida_qtd = ?, prod_medida_un = ?
+                WHERE idprodutos = ? AND empresario_idempresario = ?";
+        $cmd = mysqli_prepare($conexao, $sql);
+        if (!$cmd) {
+            return false;
+        }
+        mysqli_stmt_bind_param($cmd, 'ssdssii', $nome, $marca, $valor, $qtdParam, $medidaUn, $idproduto, $idempresario);
+    } else {
+        $sql = "UPDATE produtos
+                SET prod_nome = ?, prod_marca = ?, prod_valor = ?, prod_medida_qtd = ?, prod_medida_un = ?, prod_fotos = ?
+                WHERE idprodutos = ? AND empresario_idempresario = ?";
+        $cmd = mysqli_prepare($conexao, $sql);
+        if (!$cmd) {
+            return false;
+        }
+        mysqli_stmt_bind_param($cmd, 'ssdsssii', $nome, $marca, $valor, $qtdParam, $medidaUn, $foto, $idproduto, $idempresario);
+    }
+    $ok = mysqli_stmt_execute($cmd);
+    mysqli_stmt_close($cmd);
+    return $ok;
+}
+
+function produtoExcluirDoEmpresario($conexao, $idproduto, $idempresario) {
+    if (!produtoGarantirEstrutura($conexao)) {
+        return false;
+    }
+    $cmd = mysqli_prepare($conexao, "DELETE FROM produtos WHERE idprodutos = ? AND empresario_idempresario = ?");
+    if (!$cmd) {
+        return false;
+    }
+    mysqli_stmt_bind_param($cmd, 'ii', $idproduto, $idempresario);
+    mysqli_stmt_execute($cmd);
+    $apagou = mysqli_stmt_affected_rows($cmd) > 0;
+    mysqli_stmt_close($cmd);
+    return $apagou;
+}
+
+function produtoCustoUnitario($produto) {
+    $valor = (float)($produto['prod_valor'] ?? 0);
+    $qtd = (float)($produto['prod_medida_qtd'] ?? 0);
+    if ($qtd > 0) {
+        return $valor / $qtd;
+    }
+    return $valor;
+}
+
+function produtoCalcularCustoItem($produto, $quantidadeUsada) {
+    return round(produtoCustoUnitario($produto) * max(0, (float)$quantidadeUsada), 2);
+}
+
+function produtoFormatarQuantidade($numero) {
+    $f = (float)$numero;
+    if (abs($f - round($f)) < 0.0001) {
+        return number_format($f, 0, ',', '.');
+    }
+    return rtrim(rtrim(number_format($f, 2, ',', '.'), '0'), ',');
+}
+
+function servicoValidarProdutosSelecionados($conexao, $idempresario, $postProdutos) {
+    if (!is_array($postProdutos) || !$postProdutos) {
+        return [];
+    }
+    $meusProdutos = produtoListarDoEmpresario($conexao, $idempresario);
+    $mapa = [];
+    foreach ($meusProdutos as $p) {
+        $mapa[(int)$p['idprodutos']] = $p;
+    }
+
+    $itens = [];
+    foreach ($postProdutos as $idProd => $dadosItem) {
+        $idP = (int)$idProd;
+        if ($idP <= 0 || !isset($mapa[$idP]) || !is_array($dadosItem)) {
+            continue;
+        }
+        if (empty($dadosItem['usar'])) {
+            continue;
+        }
+        $qtdTxt = str_replace(',', '.', trim((string)($dadosItem['qtd'] ?? '1')));
+        $qtd = is_numeric($qtdTxt) ? (float)$qtdTxt : 0;
+        if ($qtd <= 0) {
+            continue;
+        }
+        $itens[$idP] = round($qtd, 3);
+    }
+    return $itens;
+}
+
+function servicoSalvarProdutos($conexao, $idservico, $idempresario, $itens) {
+    $idservico = (int)$idservico;
+    $idempresario = (int)$idempresario;
+    if ($idservico <= 0 || !produtoGarantirEstrutura($conexao)) {
+        return false;
+    }
+
+    if (!servicoBuscarDoEmpresario($conexao, $idservico, $idempresario)) {
+        return false;
+    }
+
+    $cmdDel = mysqli_prepare($conexao, "DELETE FROM servico_produtos WHERE servicos_idservicos = ?");
+    if ($cmdDel) {
+        mysqli_stmt_bind_param($cmdDel, 'i', $idservico);
+        mysqli_stmt_execute($cmdDel);
+        mysqli_stmt_close($cmdDel);
+    }
+
+    if (empty($itens)) {
+        return true;
+    }
+
+    $cmdIns = mysqli_prepare($conexao, "INSERT INTO servico_produtos (servicos_idservicos, produtos_idprodutos, sp_quantidade) VALUES (?, ?, ?)");
+    if (!$cmdIns) {
+        return false;
+    }
+    foreach ($itens as $idProd => $qtd) {
+        $idP = (int)$idProd;
+        $q = (float)$qtd;
+        mysqli_stmt_bind_param($cmdIns, 'iid', $idservico, $idP, $q);
+        mysqli_stmt_execute($cmdIns);
+    }
+    mysqli_stmt_close($cmdIns);
+    return true;
+}
+
+function servicoListarProdutos($conexao, $idservico, $idempresario) {
+    $idservico = (int)$idservico;
+    $idempresario = (int)$idempresario;
+    if ($idservico <= 0 || $idempresario <= 0 || !produtoGarantirEstrutura($conexao)) {
+        return [];
+    }
+    $sql = "SELECT sp.produtos_idprodutos, sp.sp_quantidade,
+                   p.prod_nome, p.prod_marca, p.prod_valor, p.prod_medida_qtd, p.prod_medida_un
+            FROM servico_produtos sp
+            JOIN produtos p ON p.idprodutos = sp.produtos_idprodutos
+            JOIN servicos s ON s.idservicos = sp.servicos_idservicos
+            WHERE sp.servicos_idservicos = ?
+              AND s.empresario_idempresario = ?
+              AND p.empresario_idempresario = ?
+            ORDER BY p.prod_nome ASC";
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return [];
+    }
+    mysqli_stmt_bind_param($cmd, 'iii', $idservico, $idempresario, $idempresario);
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $lista = [];
+    while ($linha = mysqli_fetch_assoc($res)) {
+        $linha['custo_estimado'] = produtoCalcularCustoItem($linha, $linha['sp_quantidade']);
+        $lista[] = $linha;
+    }
+    mysqli_stmt_close($cmd);
+    return $lista;
+}
+
+function servicoMapaProdutosDoEmpresario($conexao, $idempresario) {
+    $idempresario = (int)$idempresario;
+    if ($idempresario <= 0 || !produtoGarantirEstrutura($conexao)) {
+        return [];
+    }
+    $sql = "SELECT sp.servicos_idservicos, sp.produtos_idprodutos, sp.sp_quantidade,
+                   p.prod_nome, p.prod_marca, p.prod_valor, p.prod_medida_qtd, p.prod_medida_un
+            FROM servico_produtos sp
+            JOIN servicos s ON s.idservicos = sp.servicos_idservicos
+            JOIN produtos p ON p.idprodutos = sp.produtos_idprodutos
+            WHERE s.empresario_idempresario = ?
+              AND p.empresario_idempresario = ?
+            ORDER BY p.prod_nome ASC";
+    $cmd = mysqli_prepare($conexao, $sql);
+    if (!$cmd) {
+        return [];
+    }
+    mysqli_stmt_bind_param($cmd, 'ii', $idempresario, $idempresario);
+    mysqli_stmt_execute($cmd);
+    $res = mysqli_stmt_get_result($cmd);
+    $mapa = [];
+    while ($linha = mysqli_fetch_assoc($res)) {
+        $idServ = (int)$linha['servicos_idservicos'];
+        $linha['custo_estimado'] = produtoCalcularCustoItem($linha, $linha['sp_quantidade']);
+        $mapa[$idServ][] = $linha;
+    }
+    mysqli_stmt_close($cmd);
+    return $mapa;
 }
 
 ?>

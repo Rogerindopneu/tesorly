@@ -83,11 +83,16 @@ try {
         voltarServicos($voltar, 'erro', 'Não foi possível salvar a foto no servidor. Verifique a permissão de escrita da pasta uploads/servicos.', $_POST);
     }
 
+    $itensProdutos = servicoValidarProdutosSelecionados($conexao, $idempresario, $_POST['produtos'] ?? []);
+
     if ($acao === 'criar') {
-        $ok = servicoCriar($conexao, $idempresario, $campos['nome'], $campos['valor'], $campos['descricao'], $campos['tempo'], $foto);
-        if (!$ok) {
+        $novoId = servicoCriar($conexao, $idempresario, $campos['nome'], $campos['valor'], $campos['descricao'], $campos['tempo'], $foto);
+        if (!$novoId) {
             servicoRemoverFoto($foto);
             voltarServicos($voltar, 'erro', 'Não foi possível cadastrar agora.', $_POST);
+        }
+        if (is_int($novoId) && $novoId > 0 && !empty($itensProdutos)) {
+            servicoSalvarProdutos($conexao, $novoId, $idempresario, $itensProdutos);
         }
         voltarServicos($voltar, 'ok', 'Serviço cadastrado! Ele já aparece no seu perfil para os clientes.');
     }
@@ -98,6 +103,7 @@ try {
         servicoRemoverFoto($foto);
         voltarServicos($voltar, 'erro', 'Não foi possível salvar agora.', $_POST);
     }
+    servicoSalvarProdutos($conexao, $idservico, $idempresario, $itensProdutos);
     if ($foto !== null) {
         servicoRemoverFoto($atual['serv_fotos']); // trocou a foto: apaga a antiga
     }

@@ -1,35 +1,17 @@
 <?php
 session_start();
+require_once __DIR__ . '/../funcoes.php';
 
-require_once ("../conexao.php");
-require_once ("../funcoes.php");
-
-
-$nome = $_POST['nome'];
-$marca = $_POST['marca'];
-$fotos = $_POST['fotos'];
-
-$sql = "INSERT INTO produtos
-(prod_nome, prod_marca, prod_fotos)
-VALUES (?, ?, ?, ?)";
-
-$comando = mysqli_prepare($conexao, $sql);
-
-mysqli_stmt_bind_param(
-    $comando,
-    "sss",
-    $nome,
-    $marca,
-    $fotos
-);
-
-if (mysqli_stmt_execute($comando)) {
-    echo "produto cadastrado com sucesso!";
-} else {
-    echo "Erro: " . mysqli_error($conexao);
+if (!isset($_SESSION['id'])) {
+    header('Location: ../login.php');
+    exit;
 }
 
-mysqli_stmt_close($comando);
-mysqli_close($conexao);
+$idEmp = agendaIdEmpresarioDoUsuario($conexao, (int)$_SESSION['id']);
+if ($idEmp === null) {
+    header('Location: ../app/index.php');
+    exit;
+}
 
-?>
+header('Location: ../app/index.php?pagina=meus_produtos');
+exit;

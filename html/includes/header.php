@@ -21,6 +21,7 @@ $menuGeral = [
 
 $menuEmpresario = [
     'meu_salao'     => 'Meu salão',
+    'meus_produtos' => 'Meus produtos',
     'servicos'      => 'Serviços disponíveis',
     'meus_horarios' => 'Meus horários',
     'clientes'      => 'Clientes',

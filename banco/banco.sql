@@ -73,12 +73,15 @@ CREATE TABLE IF NOT EXISTS `mydb`.`empresario` (
 ) ENGINE = InnoDB;
 
 -- -----------------------------------------------------
--- produtos
+-- produtos (estoque/insumos exclusivos do profissional)
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mydb`.`produtos` (
   `idprodutos` INT NOT NULL AUTO_INCREMENT,
-  `prod_nome` VARCHAR(255) NULL,
-  `prod_marca` VARCHAR(255) NULL,
+  `prod_nome` VARCHAR(255) NOT NULL,
+  `prod_marca` VARCHAR(255) NOT NULL,
+  `prod_valor` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `prod_medida_qtd` DECIMAL(10,2) NULL,
+  `prod_medida_un` VARCHAR(20) NULL,
   `prod_fotos` VARCHAR(45) NULL,
   `empresario_idempresario` INT NOT NULL,
   PRIMARY KEY (`idprodutos`),
@@ -106,6 +109,30 @@ CREATE TABLE IF NOT EXISTS `mydb`.`servicos` (
   CONSTRAINT `fk_servicos_empresario1`
     FOREIGN KEY (`empresario_idempresario`)
     REFERENCES `mydb`.`empresario` (`idempresario`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+) ENGINE = InnoDB;
+
+-- -----------------------------------------------------
+-- servico_produtos (vínculo opcional de produtos e quantidades usadas no serviço)
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `mydb`.`servico_produtos` (
+  `idservico_produto` INT NOT NULL AUTO_INCREMENT,
+  `servicos_idservicos` INT NOT NULL,
+  `produtos_idprodutos` INT NOT NULL,
+  `sp_quantidade` DECIMAL(10,3) NOT NULL DEFAULT 1.000,
+  PRIMARY KEY (`idservico_produto`),
+  UNIQUE INDEX `uk_servico_produto` (`servicos_idservicos` ASC, `produtos_idprodutos` ASC) VISIBLE,
+  INDEX `fk_sp_servico_idx` (`servicos_idservicos` ASC) VISIBLE,
+  INDEX `fk_sp_produto_idx` (`produtos_idprodutos` ASC) VISIBLE,
+  CONSTRAINT `fk_sp_servico`
+    FOREIGN KEY (`servicos_idservicos`)
+    REFERENCES `mydb`.`servicos` (`idservicos`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_sp_produto`
+    FOREIGN KEY (`produtos_idprodutos`)
+    REFERENCES `mydb`.`produtos` (`idprodutos`)
     ON DELETE CASCADE
     ON UPDATE CASCADE
 ) ENGINE = InnoDB;

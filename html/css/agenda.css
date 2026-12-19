@@ -1696,3 +1696,455 @@ body.tema-barbearia .badge_papel_salao.funcionario {
     background: #1A1C20;
     border-color: #383C48;
 }
+
+/* =========================================================
+   PRODUTOS & BALANCEADOR DE VALOR DO SERVIÇO (PROFISSIONAL)
+   ========================================================= */
+
+.topo_pagina_privada {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.prod_medida_opcional_box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--cor-bg, #F8FAFC);
+    border: 1px dashed var(--cor-borda-card, #CBD5E1);
+}
+
+.prod_medida_topo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.prod_medida_topo strong {
+    font-size: 0.88rem;
+    color: var(--cor-titulo, #0F172A);
+}
+
+.prod_medida_topo small {
+    font-size: 0.78rem;
+    color: var(--cor-aviso, #64748B);
+    line-height: 1.45;
+}
+
+/* Balanceador opcional no formulário de serviço */
+.balanceador_box {
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+    border-radius: 14px;
+    background: var(--cor-bg, #F8FAFC);
+    overflow: hidden;
+}
+
+.balanceador_summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.balanceador_summary::-webkit-details-marker {
+    display: none;
+}
+
+.balanceador_summary_texto {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.balanceador_titulo_linha {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.balanceador_titulo_linha strong {
+    font-size: 0.92rem;
+    color: var(--cor-titulo, #0F172A);
+}
+
+.badge_opcional_bal {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--cor-card, #FFFFFF);
+    color: var(--cor-aviso, #64748B);
+    border: 1px solid var(--cor-borda-card, #CBD5E1);
+}
+
+.balanceador_summary_texto small {
+    font-size: 0.78rem;
+    color: var(--cor-aviso, #64748B);
+    line-height: 1.4;
+}
+
+.balanceador_seta {
+    font-size: 1rem;
+    color: var(--cor-subtitulo, #334155);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.balanceador_box[open] .balanceador_seta {
+    transform: rotate(180deg);
+}
+
+.balanceador_conteudo {
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 1px solid var(--cor-borda-card, #E2E8F0);
+    padding-top: 14px;
+}
+
+.balanceador_vazio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.balanceador_lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.balanceador_item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--cor-card, #FFFFFF);
+    border: 1px solid var(--cor-borda-card, #E2E8F0);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.balanceador_item.ativo {
+    border-color: var(--cor-destaque, #0284C7);
+}
+
+.balanceador_check_label {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    margin: 0 !important;
+}
+
+.balanceador_check_label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--cor-destaque, #0284C7);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.balanceador_prod_info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.balanceador_prod_info strong {
+    font-size: 0.88rem;
+    color: var(--cor-card-titulo, #0F172A);
+}
+
+.balanceador_prod_info small {
+    font-size: 0.75rem;
+    color: var(--cor-aviso, #64748B);
+}
+
+.balanceador_qtd_wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.balanceador_qtd_wrap input.bal_qtd {
+    width: 84px;
+    padding: 7px 8px;
+    text-align: right;
+    font-size: 0.86rem;
+}
+
+.balanceador_qtd_wrap input.bal_qtd:disabled {
+    background: var(--cor-bg, #F1F5F9);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.bal_un_tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cor-subtitulo, #334155);
+    min-width: 28px;
+}
+
+.bal_subtotal {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--cor-card-titulo, #0F172A);
+    min-width: 78px;
+    text-align: right;
+}
+
+.balanceador_rodape {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--cor-card, #FFFFFF);
+    border: 1px solid var(--cor-borda-card, #E2E8F0);
+}
+
+.balanceador_metricas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    align-items: center;
+}
+
+.bal_metrica_item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bal_metrica_item span {
+    font-size: 0.75rem;
+    color: var(--cor-aviso, #64748B);
+}
+
+.bal_metrica_item strong {
+    font-size: 1.02rem;
+    color: var(--cor-card-titulo, #0F172A);
+}
+
+.bal_metrica_item.destaque strong {
+    color: var(--cor-destaque, #0284C7);
+    font-size: 1.15rem;
+}
+
+.bal_metrica_mao {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bal_metrica_mao label {
+    font-size: 0.74rem !important;
+    color: var(--cor-aviso, #64748B) !important;
+}
+
+.bal_metrica_mao input {
+    padding: 7px 10px !important;
+    font-size: 0.86rem !important;
+}
+
+.balanceador_acoes_rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--cor-borda-card, #E2E8F0);
+}
+
+.bal_auto_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem !important;
+    font-weight: 600;
+    color: var(--cor-card-texto, #334155) !important;
+    cursor: pointer;
+    margin: 0 !important;
+}
+
+.bal_auto_toggle input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--cor-destaque, #0284C7);
+}
+
+.serv_prods_resumo {
+    margin-top: 4px !important;
+    color: var(--cor-subtitulo, #334155) !important;
+}
+
+@media (max-width: 720px) {
+    .balanceador_metricas {
+        grid-template-columns: 1fr;
+    }
+    .balanceador_item {
+        flex-wrap: wrap;
+    }
+    .bal_subtotal {
+        margin-left: auto;
+    }
+}
+
+/* Tema Barbearia overrides para Produtos e Balanceador */
+body.tema-barbearia .prod_medida_opcional_box,
+body.tema-barbearia .balanceador_box {
+    background: #1A1C20;
+    border-color: #383C48;
+}
+
+body.tema-barbearia .balanceador_item,
+body.tema-barbearia .balanceador_rodape {
+    background: #202227;
+    border-color: #383C48;
+}
+
+body.tema-barbearia .balanceador_item.ativo {
+    border-color: #C5A059;
+}
+
+body.tema-barbearia .badge_opcional_bal {
+    background: #202227;
+    border-color: #383C48;
+    color: #94A3B8;
+}
+
+/* =========================================================
+   REFINAMENTO UI/UX: WORKSPACE AMPLO & CONTROLE DE OVERFLOW
+   ========================================================= */
+
+.card_agenda {
+    padding: 22px 24px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.perfil_agenda {
+    min-width: 0;
+    width: 100%;
+}
+
+.grid_prof_agenda {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.salao_equipe_grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+
+/* Grade de 14 dias em 2 linhas de 7 no desktop (sem vazar da div) */
+.dias_agenda {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: visible;
+    padding-bottom: 0;
+}
+
+.dia_btn_agenda {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 4px;
+    font-size: 0.72rem;
+}
+
+.dia_btn_agenda strong {
+    font-size: 1.15rem;
+}
+
+.horarios_agenda {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px;
+}
+
+.chip_horario_agenda {
+    padding: 10px 0;
+    font-size: 0.88rem;
+}
+
+.rodape_agenda {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--cor-borda-card, #E2E8F0);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.resumo_agenda {
+    font-size: 0.92rem;
+    font-weight: 600;
+    flex: 1;
+    min-width: 220px;
+}
+
+.msg_agenda {
+    flex-basis: 100%;
+}
+
+@media (max-width: 720px) {
+    .dias_agenda {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .dia_btn_agenda {
+        flex: 0 0 60px;
+        width: 60px;
+    }
+
+    .rodape_agenda {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rodape_agenda .botao_agenda {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 560px) {
+    .grid_prof_agenda,
+    .salao_equipe_grid {
+        grid-template-columns: 1fr;
+    }
+}
